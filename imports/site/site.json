@@ -1,0 +1,81 @@
+{
+  "settings": {
+    "storeName": "Maggy’s Creation",
+    "timeZone": "Europe/Paris",
+    "logo": "maggys-creation-logo.png",
+    "featuredProduct": "collier-trefle",
+    "features": {
+      "buy_now_enabled": false
+    },
+    "homeSeo": {
+      "title": "Maggy’s Creation, bijoux colorés faits main",
+      "description": "Colliers, bracelets, boucles d’oreilles et bagues faits main : pierres naturelles, perles colorées et argile polymère. Livraison en point relais ou à domicile."
+    },
+    "contact": {
+      "page": "contact"
+    }
+  },
+  "categories": [
+    {
+      "slug": "colliers",
+      "name": "Colliers",
+      "description": "Pendentifs en pierres naturelles, rangs de perles dorées ou marbrées : des colliers à porter seuls ou à superposer.",
+      "image": "../images/collier-soleil-1.webp"
+    },
+    {
+      "slug": "bracelets",
+      "name": "Bracelets",
+      "description": "Perles facettées, joncs en résine et maillons dorés, à empiler sans compter.",
+      "image": "../images/bracelet-perles-facettees-1.webp"
+    },
+    {
+      "slug": "boucles-d-oreilles",
+      "name": "Boucles d’oreilles",
+      "description": "Cœurs, fleurs et éventails : des boucles légères et colorées, pour tous les jours comme pour les jours de fête.",
+      "image": "../images/creoles-coeur-cobalt-1.webp"
+    },
+    {
+      "slug": "bagues",
+      "name": "Bagues",
+      "description": "Des bagues dorées en acier inoxydable, réglables pour la plupart, qui ne quittent plus la main.",
+      "image": "../images/bague-manuela-1.webp"
+    }
+  ],
+  "menus": {
+    "header": [
+      { "category": "colliers" },
+      { "category": "bracelets" },
+      { "category": "boucles-d-oreilles" },
+      { "category": "bagues" },
+      { "page": "notre-histoire" }
+    ],
+    "footer": [
+      { "category": "colliers" },
+      { "category": "bracelets" },
+      { "category": "boucles-d-oreilles" },
+      { "category": "bagues" },
+      { "product": "carte-cadeau" },
+      { "page": "notre-histoire" },
+      { "page": "contact" },
+      { "page": "livraison-et-retours" },
+      { "page": "droit-de-retractation" },
+      { "page": "conditions-generales-de-vente" },
+      { "page": "mentions-legales" },
+      { "page": "politique-de-confidentialite" }
+    ]
+  },
+  "shipping": {
+    "enabled": true,
+    "zones": [
+      {
+        "name": "France",
+        "countries": ["FR"],
+        "freeOver": 60,
+        "rates": [
+          { "label": "Point relais", "relayOffer": "MONR-CpourToi", "amount": 4.5 },
+          { "label": "À domicile", "amount": 6.9 }
+        ]
+      }
+    ]
+  }
+}
