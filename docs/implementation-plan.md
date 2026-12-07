@@ -4307,3 +4307,104 @@ Tenu par `src/features/discounts/code.test.ts` et `form.test.ts`,
 `test/integration/history-reads.mjs` (le compte des utilisations) et
 `test/integration/discount-codes.mjs` (écran, panier, démonstration, carte
 cadeau, Stripe, virement, API JSON).
+
+### 13.33 La mesure d'audience par Umami
+
+Demandé par Damien le 2026-11-23 : pouvoir brancher Umami, l'outil de mesure
+d'audience sans cookie, sur les boutiques. Aucun des jalons 0 à 10 n'avance.
+
+Fait le 2026-11-23, sans migration, par
+l'[ADR 0034](architecture/decisions/0034-mesure-d-audience-umami.md) (PR #266,
+fusionnée par Damien le 2026-11-23, qui accepte l'ADR), pour le socle
+v0.13.2 :
+
+- Admin → Réglages → Mesure d'audience : **Adresse du script** et
+  **Identifiant du site**, les deux ou aucun, le code de suivi collé entier
+  accepté ; éteint par défaut ;
+- le traceur dans le `<head>` de la vitrine, différé, chargé directement
+  depuis le serveur d'Umami (choix de Damien, le 2026-11-23 ; le relais par
+  le Worker est l'alternative écartée de l'ADR) ;
+- jamais sur `/admin`, ni sur une page qui pose `no-referrer` (commande,
+  paiement), ni pour un navigateur qui porte `admin_hint` ; le chemin sans
+  paramètres, sauf ceux de campagne `utm_*` ; `data-do-not-track` ; seul
+  l'hôte de `CANONICAL_ORIGIN` compté ;
+- une section « Mesure d’audience » au chapitre Réglages du guide, qui
+  demande de nommer Umami dans la politique de confidentialité.
+
+Tenu par `src/features/audience/umami.test.ts`, `beforeSend.test.ts` et
+`test/integration/audience.mjs` (réglage, vitrine, admin, commande et
+paiement, arrêt).
+
+### 13.34 Le rapport trimestriel au commerçant
+
+Demandé par Damien le 2026-11-23 : le rapport trimestriel automatique des
+sites vitrines de l'agence, pour toutes les boutiques, présentes et à venir.
+Aucun des jalons 0 à 10 n'avance.
+
+Fait le 2026-11-23, sans migration, par
+l'[ADR 0035](architecture/decisions/0035-rapport-trimestriel.md) (PR #268,
+fusionnée par Damien le 2026-11-23, qui accepte l'ADR), pour le socle v0.13.3. Choix de Damien : dans le socle, lancé par la flotte,
+publié dans une issue du dépôt de la boutique, ventes comprises.
+
+- `shopctl report --env production` : ventes (agrégats de la base de
+  production), évolutions (fusions du trimestre, notes des versions du socle
+  franchies, lignes « Pour le client »), référencement (Google Search Console,
+  compte de service de l'agence) et fréquentation (Umami, le site des
+  réglages), puis un message prêt à envoyer ; `--out`, `--publish`,
+  `--current`, `--quarter`, `--since` ;
+- une source illisible ou non raccordée est dite, et le rapport sort avec les
+  autres ;
+- la publication refuse, avant toute lecture, un dépôt qui n'est pas privé ou
+  dont les issues sont coupées ;
+- le workflow « Quarterly report » du dépôt de flotte (`fleet init`), le 5
+  janvier, avril, juillet et octobre, depuis l'environnement `report` que pose
+  `fleet repo` ; le journal public n'en garde que le résumé ; seules les
+  boutiques qui ont un `reportSince` dans `fleet.json` (PR #270, socle
+  v0.13.4) ; boutiques sous v0.13.3 écartées ;
+- la clé Umami d'un serveur de l'agence part en `Authorization: Bearer`, celle
+  d'Umami Cloud dans `x-umami-api-key` (socle v0.13.5) : le premier rapport
+  de la flotte, le 2026-11-25, a reçu un 401 du serveur Umami de l'agence,
+  qui ignore l'en-tête d'Umami Cloud ;
+- la procédure : `docs/operations/rapport-trimestriel.md`.
+
+Tenu par `test/scripts/report.test.mjs` et
+`test/scripts/fleet-repository.test.mjs`.
+
+Reste à faire par l'agence, après la publication de v0.13.4 : le jeton de
+publication, le compte de service Google et la clé Umami, `fleet init` et
+`fleet repo` dans le dépôt de flotte, puis, par boutique, la montée du socle,
+un dépôt privé avec ses issues, la propriété Search Console partagée et
+`reportSince`.
+
+### 13.35 Ce que la vitrine dit aux moteurs de recherche
+
+Relevé par l'audit SEO d'une boutique en ligne, le 2026-11-28 : une copie en
+http, la plus grande liste du catalogue rattachée à l'accueil, le panier et la
+recherche indexables, les tris parcourus, un robots.txt qui interdit ce que
+llms.txt annonce. Damien a ouvert les tickets #273 à #277, #281 et #283, et
+demandé de les traiter le 2026-11-29. Aucun des jalons 0 à 10 n'avance.
+
+Pour le socle v0.14.0, sans migration, avec l'option que chaque ticket
+proposait :
+
+- #273 : `CANONICAL_ORIGIN` rendu depuis le domaine de l'environnement, vide
+  sans domaine ; sans valeur, l'origine de la requête, jamais en `http:` hors
+  du poste du développeur ; « Always Use HTTPS » à la section 4 de la
+  procédure de mise en ligne ;
+- #274 : le thème déclare un accueil vitrine dans `home.ts`
+  (`homeShowcase`) ; `/products` est alors son propre canonique et le sitemap
+  le liste ;
+- #275 : `noindex` pour une page, sans canonique : le panier, la recherche,
+  la 404 ;
+- #276 : `rel="nofollow"` sur les liens de tri ;
+- #281, première moitié : robots.txt ouvre `/api/products` et
+  `/api/checkout`, qui répondent `X-Robots-Tag: noindex`.
+
+Tenu par `src/features/seo/indexing.test.ts`, `robots.test.ts`,
+`sitemap.test.ts`, `src/features/storefront/showcase.test.ts`,
+`src/features/http/origin.test.ts`, `test/storefront/catalog.test.ts` (le
+thème actif aux deux adresses) et `test/integration/indexing.mjs`.
+
+Reste : #277 (`<lastmod>` du sitemap, avec une migration), #283 (une image
+de partage pour l'accueil, les catégories et les pages) et la seconde moitié
+de #281 (le réglage des robots d'IA), qui attendent des décisions.
