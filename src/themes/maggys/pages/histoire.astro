@@ -1,0 +1,64 @@
+---
+import type { ModelPageModel } from '../../../features/storefront/models';
+
+/**
+ * Maggy’s Creation : « Notre histoire » (pageModels.ts).
+ *
+ * L'ouverture, comme la bande de l'accueil : le titre, l'accroche en Young
+ * Serif, quelques lignes, et la grande photo en arche que le logo rond vient
+ * tamponner. Puis un chapitre par bande, la photo passant d'un côté à l'autre
+ * et le fond du lin à la suédine.
+ *
+ * Une zone vide ne dessine rien : une page sans chapitre reste une ouverture,
+ * un chapitre sans photo reste un texte. Les photos sont des images de la
+ * médiathèque posées dans leur zone ; boutique.css leur donne leur cadre.
+ */
+interface Props {
+  model: ModelPageModel;
+}
+
+const { model } = Astro.props;
+const accroche = model.zones.accroche?.text;
+const photo = model.zones.photo?.html;
+const chapitres = model.lists.chapitres ?? [];
+---
+
+<article class="vitrine" data-page-model={model.model}>
+  <section class="section section--tight">
+    <div class:list={['section__inner', photo ? 'story__grid' : 'story__seul']}>
+      <div>
+        <h1 class="t-page-title">{model.title}</h1>
+        {accroche && <p class="story__lead">{accroche}</p>}
+        {model.html && <div class="story__text markdown-content" set:html={model.html} />}
+      </div>
+      {
+        photo && (
+          <figure class="arch-photo photo-posee">
+            <Fragment set:html={photo} />
+            <img class="seal" src="/maggys/logo-rond.webp" width="320" height="320" alt="" decoding="async" />
+          </figure>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    chapitres.map((chapitre, rang) => (
+      <section class:list={['section', rang % 2 === 0 && 'section--raised']}>
+        <div
+          class:list={[
+            'section__inner',
+            chapitre.photo?.html ? 'split' : 'split__seul',
+            rang % 2 === 1 && 'split--reverse',
+          ]}
+        >
+          {chapitre.photo?.html && <figure class="split__photo photo-posee" set:html={chapitre.photo.html} />}
+          <div class="prose">
+            {chapitre.titre?.text && <h2>{chapitre.titre.text}</h2>}
+            {chapitre.texte?.html && <div class="markdown-content" set:html={chapitre.texte.html} />}
+          </div>
+        </div>
+      </section>
+    ))
+  }
+</article>

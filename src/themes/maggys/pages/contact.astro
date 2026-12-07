@@ -1,0 +1,31 @@
+---
+import type { ModelPageModel } from '../../../features/storefront/models';
+
+/**
+ * Maggy’s Creation : « Contact » (pageModels.ts).
+ *
+ * La colonne de gauche de la page du design system : le titre, l'accroche, les
+ * coordonnées (une liste de liens, que boutique.css présente avec leur
+ * pictogramme), quelques lignes facultatives et une photo en arche.
+ *
+ * Le formulaire n'est pas ici : le socle le dessine après ce gabarit, quand la
+ * page est celle choisie dans Admin → Réglages → Contact. boutique.css le pose
+ * alors à droite, dans son panneau de lin ; sans lui, la colonne reste seule.
+ */
+interface Props {
+  model: ModelPageModel;
+}
+
+const { model } = Astro.props;
+const accroche = model.zones.accroche?.text;
+const coordonnees = model.zones.coordonnees?.html;
+const photo = model.zones.photo?.html;
+---
+
+<article class="page-contact" data-page-model={model.model}>
+  <h1 class="t-page-title">{model.title}</h1>
+  {accroche && <p class="page-head__lead">{accroche}</p>}
+  {coordonnees && <div class="contact__channels" set:html={coordonnees} />}
+  {model.html && <div class="page-contact__texte markdown-content" set:html={model.html} />}
+  {photo && <figure class="arch-photo contact__photo photo-posee" set:html={photo} />}
+</article>

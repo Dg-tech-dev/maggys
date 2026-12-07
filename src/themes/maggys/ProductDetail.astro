@@ -4,25 +4,39 @@ import ProductCard from './ProductCard.astro';
 import ProductGallery from '../../features/storefront/controls/ProductGallery.astro';
 import ProductPurchaseForm from '../../features/storefront/controls/ProductPurchaseForm.astro';
 import { t } from '../../features/i18n';
+import Icone from './Icone.astro';
+import { lire } from './lire';
+import { CARTE_CADEAU, ligneMatieres } from './etiquettes';
+import { teinte } from './pierres';
+import { TOUS_LES_BIJOUX } from './liens';
 
 /**
- * Atelier — la fiche d'atelier.
+ * Maggy’s Creation : la fiche d'un bijou.
  *
- * L'objet à gauche sur sept colonnes, sa fiche à droite sur quatre, avec une
- * colonne d'air entre les deux. Dans la colonne de droite tout est séparé par
- * le filet du thème : le nom et le prix forment un bloc, la description un
- * autre, l'achat un troisième. C'est la même réglure que la grille du
- * catalogue, à une autre échelle, et c'est ce qui fait que les deux pages
- * appartiennent au même dessin.
+ * Sept colonnes pour les photos, cinq pour la fiche, qui reste à l'écran
+ * pendant que les photos défilent : le fil d'Ariane, le nom, le prix, la
+ * disponibilité, la description, le choix et l'achat, puis trois volets
+ * (matières, entretien, livraison et retours) dont le texte vient d'Admin →
+ * Textes du thème. Dessous, sur le lin, « Vous aimerez aussi ».
  *
- * Composition seulement. Chaque prix, URL, disponibilité et image de `model`
- * est déjà résolu ; la route porte le 404, les métadonnées et le JSON-LD.
+ * Deux présentations du choix, décidées ici et dessinées par boutique.css :
  *
- * <ProductGallery> et <ProductPurchaseForm> restent. La galerie possède les
- * ancres vers lesquelles le sélecteur de variante fait défiler et le traitement
- * LCP de la première vue ; le formulaire possède les noms de champs, les états
- * épuisés et `data-fullpage`, sans lequel « Acheter maintenant » est intercepté
- * par le tiroir du panier au lieu de naviguer.
+ *   des pastilles rondes à la teinte de chaque variante quand tous leurs
+ *   libellés sont reconnus par pierres.ts (une pierre, une couleur) ; le nom
+ *   de celle qui est cochée se lit au-dessus, comme dans le design system ;
+ *   des pilules de texte sinon.
+ *
+ * Le bloc <style> en ligne ne porte que cela : la teinte de chaque pastille
+ * et le nom à montrer, une règle par variante. Le formulaire reste celui du
+ * socle, avec ses noms de champs, ses états épuisés et `data-fullpage`.
+ *
+ * La carte cadeau (étiquette `carte-cadeau`) garde la même page : la carte y
+ * est dessinée en code à la place des photos, le montant coché s'y inscrit, et
+ * les volets deviennent « Comment ça marche » et « Validité ».
+ *
+ * Composition seulement : chaque prix, adresse, disponibilité et image de
+ * `model` arrive résolu ; la route porte le 404, les métadonnées, le JSON-LD
+ * et les scripts de la galerie et du prix.
  */
 interface Props {
   model: ProductDetailModel;
@@ -30,122 +44,193 @@ interface Props {
 }
 
 const { model, purchase } = Astro.props;
+const texte = lire(model.texts);
+const carteCadeau = model.tags.includes(CARTE_CADEAU);
+const matieres = ligneMatieres(model.tags);
+const famille = model.categories[0];
+
+// Un identifiant de variante part dans un sélecteur CSS : rien d'autre que ce
+// que le socle émet (`var_…`) n'y entre.
+const variantes = purchase.variants.filter((variante) => /^[\w-]+$/.test(variante.id));
+const teintes = variantes.map((variante) => ({ ...variante, couleur: teinte(variante.label) }));
+const pastilles = !carteCadeau && variantes.length > 1 && teintes.every((variante) => variante.couleur);
+const prixUnique = variantes.every((variante) => variante.priceCents === variantes[0].priceCents);
+const libelle = purchase.variantLabel || t('product.option');
+const regles = variantes
+  .flatMap((variante) => {
+    // Depuis la grille de la page : le montant coché s'inscrit aussi sur la
+    // carte cadeau, dans la colonne des photos.
+    const coche = `.product-page__grid:has(input[value="${variante.id}"]:checked)`;
+    const couleur = teinte(variante.label);
+    return [
+      `${coche} [data-choix="${variante.id}"]{display:inline}`,
+      pastilles && couleur ? `.achat label:has(input[value="${variante.id}"]){--c:${couleur}}` : '',
+    ];
+  })
+  .filter(Boolean)
+  .join('');
+
+const volets = (
+  carteCadeau
+    ? [
+        { titre: 'Comment ça marche', html: texte.html('carte-cadeau.fonctionnement') },
+        { titre: 'Validité', html: texte.html('carte-cadeau.validite') },
+      ]
+    : [
+        { titre: 'Matières', html: texte.html('fiche.matieres'), enTete: matieres },
+        { titre: 'Entretien', html: texte.html('fiche.entretien') },
+        { titre: 'Livraison et retours', html: texte.html('fiche.livraison') },
+      ]
+).filter((volet) => volet.html || volet.enTete);
 ---
 
-<a href={model.backHref} class="inline-block pt-2 text-[11px] uppercase tracking-[0.18em] text-faint hover:text-brand">
-  &larr; {t('product.backToShop')}
-</a>
+<div class="vitrine">
+  <section class="section section--tight" aria-labelledby="titre-produit">
+    <div class="product-page__grid">
+      {
+        carteCadeau ? (
+          <div class="gallery gallery--single">
+            <figure class="gallery__stage">
+              <div class="gift-visual" role="img" aria-label={model.name}>
+                <div class="gift-visual__card">
+                  <img class="gift-visual__seal" src="/maggys/logo-rond.webp" width="320" height="320" alt="" />
+                  <p>
+                    <span class="gift-visual__title">{model.name}</span>
+                    <span class="gift-visual__amount achat__echo">
+                      {variantes.map((variante) => (
+                        <span data-choix={variante.id}>{variante.label}</span>
+                      ))}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            </figure>
+          </div>
+        ) : (
+          <ProductGallery class="galerie" images={model.images} hero={model.heroImage} soldOut={model.soldOut} />
+        )
+      }
 
-{
-  /* role="alert" : le message arrive après un aller-retour serveur (« choisissez
-     une taille »), donc il doit s'annoncer plutôt qu'attendre d'être trouvé. */
-  model.error && (
-    <p role="alert" class="mt-5 border-l-2 border-brand bg-surface px-4 py-3 text-sm">
-      {model.error}
-    </p>
-  )
-}
-
-<div class="mt-6 grid gap-x-14 gap-y-10 pb-4 lg:grid-cols-12">
-  <div class="reveal lg:col-span-7">
-    <ProductGallery images={model.images} hero={model.heroImage} soldOut={model.soldOut} />
-  </div>
-
-  <div class="reveal lg:col-span-4 lg:col-start-9" style="animation-delay:90ms">
-    {
-      model.categories.length > 0 && (
-        <nav
-          aria-label={t('catalog.categories.label')}
-          class="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-[11px] uppercase tracking-[0.18em] text-brand"
-        >
-          {model.categories.map((category) => (
-            <a href={category.href} class="hover:text-brand-hover">
-              {category.text}
-            </a>
-          ))}
+      <div class="product-info">
+        <nav aria-label={t('shell.nav.breadcrumb')}>
+          <ol class="breadcrumb">
+            <li>
+              <a href="/">{t('shell.nav.home')}</a>
+            </li>
+            {famille && (
+              <li>
+                <a href={famille.href}>{famille.text}</a>
+              </li>
+            )}
+            <li aria-current="page">{model.name}</li>
+          </ol>
         </nav>
-      )
-    }
 
-    <h1 class="font-serif text-[clamp(2rem,3.2vw,2.75rem)] leading-[1.08] tracking-[-0.02em]">
-      {model.name}
-    </h1>
-    {
-      model.digitalDelivery && (
-        <p class="mt-2 text-[11px] uppercase tracking-[0.18em] text-brand">{t('product.digitalDelivery')}</p>
-      )
-    }
+        {
+          /* role="alert" : le message arrive après un aller-retour au serveur
+             (« Choisissez : Pierre »), il doit s'annoncer de lui-même. */
+          model.error && (
+            <div class="alert alert--error" role="alert">
+              <Icone name="alert" />
+              <p>{model.error}</p>
+            </div>
+          )
+        }
 
-    <p
-      class="mt-4 text-xl tabular-nums text-muted"
-      data-price-display
-      data-base={model.priceCents}
-      data-currency={model.currency}
-    >
-      {model.priceVaries && <span class="text-sm text-faint">{t('product.priceFrom')}</span>}
-      {model.formattedPrice}
-    </p>
+        <h1 class="product-info__title" id="titre-produit">
+          {model.name}
+        </h1>
+        {model.digitalDelivery && <p class="product-info__note">{t('product.digitalDelivery')}</p>}
 
-    {
-      /* `data-low-stock` est le contrat, pas la formulation. Reformuler et
-         restyler librement ; garder le marqueur, pour que la rareté reste
-         distinguable d'une disponibilité normale sans figer la copie. */
-      model.lowStock && (
-        <p data-low-stock class="mt-2 text-sm text-brand">
-          {t('product.lowStock')}
+        <p
+          class="product-info__price price"
+          data-price-display
+          data-base={model.priceCents}
+          data-currency={model.currency}
+        >
+          {model.priceVaries && <span class="product-info__from">{t('product.priceFrom')}</span>}
+          {model.formattedPrice}
         </p>
-      )
-    }
 
-    {
-      model.descriptionHtml && (
-        <div class="atelier-rule mt-6 pb-6">
-          <div class="markdown-content max-w-[38ch] text-[0.95rem]" set:html={model.descriptionHtml} />
+        {
+          /* `data-low-stock` est le contrat : la rareté se distingue d'une
+             disponibilité normale, sans jamais devenir un nombre publié. */
+          model.soldOut ? (
+            <p class="stock stock--out">{t('product.outOfStock')}</p>
+          ) : model.lowStock ? (
+            <p class="stock stock--low" data-low-stock>
+              {t('product.lowStock')}
+            </p>
+          ) : (
+            !carteCadeau && <p class="stock">{t('product.inStock')}</p>
+          )
+        }
+
+        {model.descriptionHtml && <div class="product-info__desc markdown-content" set:html={model.descriptionHtml} />}
+
+        <div
+          class:list={[
+            'achat',
+            pastilles && 'achat--pastilles',
+            (prixUnique || carteCadeau) && 'achat--prix-unique',
+          ]}
+        >
+          {
+            variantes.length > 0 && (
+              <p class="achat__choix achat__echo" aria-hidden="true">
+                {libelle}
+                {variantes.map((variante) => (
+                  <span data-choix={variante.id}>
+                    &nbsp;: <strong>{variante.label}</strong>
+                  </span>
+                ))}
+              </p>
+            )
+          }
+          <ProductPurchaseForm model={purchase} />
         </div>
-      )
-    }
+        {regles && <style is:inline set:html={regles} />}
 
-    <ProductPurchaseForm model={purchase} />
+        {
+          volets.length > 0 && (
+            <div class="accordion">
+              {volets.map((volet, rang) => (
+                <details open={rang === 0}>
+                  <summary>
+                    {volet.titre}
+                    <Icone name="plus" />
+                  </summary>
+                  <div class="accordion__texte">
+                    {volet.enTete && <p>{volet.enTete}</p>}
+                    {volet.html && <Fragment set:html={volet.html} />}
+                  </div>
+                </details>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
 
-    {/* Partage — masqué tant que le script n'a pas confirmé que le navigateur
-        sait partager ou copier. API Web Share, avec repli sur le presse-papier. */}
-    <button
-      type="button"
-      data-share
-      data-share-title={model.name}
-      class="mt-6 hidden w-fit items-center gap-2 text-[11px] uppercase tracking-[0.18em] text-faint transition hover:text-brand"
-    >
-      <svg
-        width="13"
-        height="13"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <circle cx="18" cy="5" r="3" />
-        <circle cx="6" cy="12" r="3" />
-        <circle cx="18" cy="19" r="3" />
-        <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
-        <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
-      </svg>
-      <span data-share-label>{t('product.share')}</span>
-    </button>
-  </div>
+  {
+    model.related.length > 0 && (
+      <section class="section section--raised" aria-labelledby="titre-suggestions">
+        <div class="section__inner">
+          <div class="section-head">
+            <h2 id="titre-suggestions">{t('product.related')}</h2>
+            <a class="arrow-link" href={TOUS_LES_BIJOUX}>
+              {texte.texte('nouveautes.lien')}
+              <Icone name="arrow" class="icon--arrow" />
+            </a>
+          </div>
+          <ul class="product-grid">
+            {model.related.map((card, rang) => (
+              <ProductCard card={card} index={rang} headingLevel="h3" quickAdd={false} />
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
 </div>
-
-{
-  model.related.length > 0 && (
-    <section class="border-t border-line py-14">
-      <h2 class="mb-8 text-[11px] uppercase tracking-[0.28em] text-faint">{t('product.related')}</h2>
-      <ul class="grid grid-cols-2 gap-x-5 gap-y-12 sm:gap-x-8 lg:grid-cols-4">
-        {model.related.map((card, i) => (
-          <ProductCard card={card} index={i} headingLevel="h3" />
-        ))}
-      </ul>
-    </section>
-  )
-}

@@ -1,0 +1,158 @@
+/*
+ * Maggy’s Creation · socle du document, porté de design-system/css/base.css.
+ *
+ * Importé dans la couche `base` (tokens.css) : il passe après le Preflight de
+ * Tailwind, qui fait déjà la remise à zéro, et sous les utilitaires que portent
+ * les pages du socle. Ne garde donc que ce que le design system ajoute.
+ */
+
+html {
+  scroll-padding-top: var(--sticky-top);
+  scrollbar-color: var(--color-walnut) var(--color-suede);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  caret-color: var(--color-walnut);
+  /* Les bandes pleine largeur peignent leur fond au-delà du conteneur
+     (boutique.css) : rien ne doit en faire une barre de défilement. */
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--selection);
+  color: var(--color-ink);
+}
+
+a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+/* Young Serif n'a qu'une graisse et pas d'italique : ne jamais simuler l'une
+   ni l'autre, même quand une page du socle demande un titre en gras. */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-synthesis: none;
+  text-wrap: balance;
+}
+
+/* Un titre de section, par défaut. Les titres des pages du socle portent leurs
+   propres tailles, et la prose de la cliente les siennes (`--prose-*`). */
+h2 {
+  font-size: var(--text-section);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-xs);
+}
+
+.section--accent :focus-visible {
+  outline-color: var(--color-sage-ink);
+}
+
+.site-footer :focus-visible {
+  outline-color: var(--color-linen);
+}
+
+/* Pictogrammes : une seule famille de traits, dessinée sur une grille de 24. */
+.icon {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon--s {
+  width: 18px;
+  height: 18px;
+}
+
+.icon--xs {
+  width: 16px;
+  height: 16px;
+}
+
+.icon--star {
+  fill: var(--decor);
+  stroke: none;
+}
+
+/* ---------- Bandes ---------- */
+
+/* Une bande occupe toute la largeur de l'écran et tient son contenu à la
+   largeur de la page. */
+.section {
+  padding: var(--space-section) var(--gutter);
+}
+
+.section > .section__inner {
+  max-width: var(--content-max);
+  margin-inline: auto;
+}
+
+.section--raised {
+  background: var(--surface-raised);
+}
+
+.section--accent {
+  background: var(--surface-accent);
+  color: var(--text-on-accent);
+}
+
+.section--tight {
+  padding-block: clamp(32px, 4vw, 56px) clamp(80px, 9vw, 120px);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.price {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  body {
+    font-size: var(--text-body-mobile);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,43 +1,74 @@
 ---
 import type { StorefrontShellModel } from '../../features/storefront/models';
-import { t } from '../../features/i18n';
+import Icone from './Icone.astro';
+import { lire } from './lire';
+import { colonnes } from './liens';
 
 /**
- * Atelier — le pied de page, lu comme une signature.
+ * Maggy’s Creation : le pied de page.
  *
- * Le nom de la boutique repasse en grand, à l'échelle de l'enseigne, puis le
- * filet, puis les liens du marchand en petites capitales. C'est l'inverse de la
- * hiérarchie habituelle d'un pied de page, où le nom est la plus petite chose
- * de la page : ici il ferme la lecture au lieu de la conclure en note de bas.
+ * La frise sauge et lin en bordure, puis le noyer foncé : le logo rond et
+ * l'accroche, et les trois colonnes du design system. Le socle donne un seul
+ * menu de pied de page ; `liens.ts` le range en « Boutique » (catégories et
+ * produits), « La marque » (l'histoire, le contact, les liens sortants) et
+ * « Informations » (toutes les autres pages). Une colonne sans lien n'est pas
+ * dessinée, et son repère avec elle.
  *
- * Les liens viennent du menu du marchand, déjà filtrés sur les cibles
- * réellement publiables — rien ici ne peut afficher un lien mort. Rendu sur
- * chaque page, comme l'en-tête.
+ * La dernière ligne porte la mention de réalisation prévue au contrat. Rendu
+ * sur chaque page, comme l'en-tête.
  */
 interface Props {
   model: StorefrontShellModel;
 }
 
 const { model } = Astro.props;
+const texte = lire(model.texts);
+const groupes = colonnes(model.footerLinks);
+const menus = [
+  { titre: texte.texte('pied.boutique'), liens: groupes.boutique },
+  { titre: texte.texte('pied.marque'), liens: groupes.marque },
+  { titre: texte.texte('pied.informations'), liens: groupes.informations },
+].filter((menu) => menu.liens.length > 0);
+const annee = new Date().getFullYear();
 ---
 
-<footer class="border-t border-line">
-  <div class="mx-auto max-w-[78rem] px-6 py-14">
-    <p class="font-serif text-3xl tracking-[-0.015em] sm:text-4xl">{model.storeName}</p>
-    {
-      model.footerLinks.length > 0 && (
-        <nav
-          aria-label={t('shell.nav.footer')}
-          class="atelier-rule mt-8 flex flex-wrap gap-x-8 gap-y-3 pb-4 text-[11px] uppercase tracking-[0.18em] text-muted"
-        >
-          {model.footerLinks.map((link) => (
-            <a href={link.href} class="hover:text-brand">
-              {link.text}
-            </a>
-          ))}
-        </nav>
-      )
-    }
-    <p class="mt-6 text-[11px] uppercase tracking-[0.18em] text-faint">&copy; {model.storeName}</p>
+<footer class="site-footer">
+  <div class="checker" aria-hidden="true"></div>
+  <div class="site-footer__body">
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <img
+          class="site-footer__logo"
+          src="/maggys/logo-rond.webp"
+          width="320"
+          height="320"
+          alt={model.storeName}
+          loading="lazy"
+          decoding="async"
+        />
+        <p>{texte.texte('pied.accroche')}</p>
+        <a class="site-footer__social" href={texte.adresse('instagram.adresse')} rel="noopener">
+          <Icone name="instagram" class="icon--s" />{texte.texte('instagram.compte')}
+        </a>
+      </div>
+      {
+        menus.map((menu) => (
+          <nav aria-label={menu.titre}>
+            <p class="site-footer__title">{menu.titre}</p>
+            <ul>
+              {menu.liens.map((lien) => (
+                <li>
+                  <a href={lien.href}>{lien.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+    <div class="site-footer__bottom">
+      <span>&copy; {annee} {model.storeName} · {texte.texte('pied.signature')}</span>
+      <a href="https://studiomaestro.fr" rel="noopener">Site réalisé par Studio Maestro</a>
+    </div>
   </div>
 </footer>

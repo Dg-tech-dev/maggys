@@ -4,135 +4,183 @@ import StoreNav from '../../features/storefront/controls/StoreNav.astro';
 import StoreSearch from '../../features/storefront/controls/StoreSearch.astro';
 import StoreCartControl from '../../features/storefront/controls/StoreCartControl.astro';
 import StoreAccountControl from '../../features/storefront/controls/StoreAccountControl.astro';
-import StoreSearchLink from '../../features/storefront/controls/StoreSearchLink.astro';
 import { t } from '../../features/i18n';
+import Icone from './Icone.astro';
+import { estBoutique, palierDuMenu } from './liens';
 
 /**
- * Atelier — l'enseigne.
+ * Maggy’s Creation : l'en-tête.
  *
- * Un mât symétrique : la navigation à gauche, le nom au centre, les commandes
- * à droite, et le filet de l'atelier dessous. La symétrie est le choix de
- * dessin — le thème par défaut aligne tout à gauche, `studio` pousse tout à
- * droite — et elle tient à toutes les largeurs parce que la cellule centrale
- * est dimensionnée par son contenu et les deux autres se partagent le reste.
+ * Trois colonnes, comme dans le design system : les familles à gauche, le
+ * logo au centre, « Notre histoire » et les outils à droite. Le socle ne donne
+ * qu'un menu, et <StoreNav> le dessine deux fois (la rangée, puis le dépliant
+ * du téléphone) : la rangée court donc sur toute la barre, sous le logo, et
+ * boutique.css y pousse à droite le premier lien qui ne mène ni à une catégorie
+ * ni à un produit. D'où la règle du menu : les familles d'abord, les pages
+ * ensuite.
  *
- * Collant, contrairement à `studio`. Une boutique où l'on ajoute au panier doit
- * garder le panier atteignable au milieu d'une longue liste ; une galerie n'a
- * pas ce problème.
+ * La rangée ne s'affiche qu'à partir de la largeur où elle tient de part et
+ * d'autre du logo : `palierDuMenu` l'estime d'après les libellés du menu, et
+ * `data-menu` le dit à la feuille de style. En dessous, et toujours quand le
+ * menu est trop long, c'est le dépliant de <StoreNav>, un <details> natif que
+ * boutique.css présente comme le tiroir du design system. La recherche est un
+ * second <details> : la loupe déplie le formulaire du socle en feuille sous la
+ * barre. Les deux marchent sans script ; celui du bas de ce fichier les
+ * referme au clic à côté et à la touche Échap, et retient la page de défiler
+ * sous le tiroir.
  *
- * Rendu sur TOUTES les pages, panier, commande, paiement et connexion admin
- * comprises. Les commandes du cœur restent telles quelles : déplacer et
- * restyler, oui ; réécrire leur balisage, non.
+ * Le logo est celui des réglages de la boutique ; sans logo, le nom s'écrit en
+ * Young Serif. Rendu sur TOUTES les pages, panier, commande et paiement
+ * compris. Les commandes du socle gardent leur balisage : on les place et on
+ * les habille.
  */
 interface Props {
   model: StorefrontShellModel;
 }
 
 const { model } = Astro.props;
-
-/* La petite capitale de ce thème, définie une fois. Elle habille la navigation,
-   les commandes et le pied de page, ce qui est ce qui les fait lire comme une
-   seule famille au lieu de trois. */
-const small = 'text-[11px] uppercase tracking-[0.18em] text-muted hover:text-brand';
+const familles = model.headerLinks.filter(estBoutique);
+const outils = 1 + (model.account.enabled ? 1 : 0) + (model.cart.enabled ? 1 : 0);
+const menu = palierDuMenu(model.headerLinks, {
+  outils,
+  marque: model.logo ? null : model.storeName,
+});
+// Le logo se retrouve en tête du tiroir : la feuille de style ne connaît pas
+// son adresse, elle la reçoit ici.
+const variables = [`--outils:${outils}`, model.logo ? `--logo:url(${JSON.stringify(model.logo.src)})` : '']
+  .filter(Boolean)
+  .join(';');
 ---
 
 {
-  /* Bandeau d'annonce, statique et non fixé : l'en-tête sous lui est collant,
-     et un bandeau fixé obligerait à décaler l'en-tête d'une hauteur qui change
-     dès que le message passe à la ligne sur un téléphone. */
   model.announcement && (
-    <div class="border-b border-line bg-surface">
-      <div class="mx-auto max-w-[78rem] px-6 py-2 text-center text-[11px] uppercase tracking-[0.16em] text-muted">
-        {model.announcement.href ? (
-          <a href={model.announcement.href} class="underline-offset-4 hover:text-brand hover:underline">
-            {model.announcement.text}
-          </a>
-        ) : (
-          model.announcement.text
-        )}
-      </div>
+    <div class="announcement">
+      {model.announcement.href ? (
+        <a href={model.announcement.href}>{model.announcement.text}</a>
+      ) : (
+        model.announcement.text
+      )}
     </div>
   )
 }
 
-<header class="atelier-rule sticky top-0 z-20 bg-paper/90 backdrop-blur">
-  {/* Deux compositions, pas une mise à l'échelle.
-
-      À partir de `sm` c'est le mât symétrique : trois colonnes, le nom au
-      centre, les deux cellules latérales de largeur égale. `minmax(0,1fr)` et
-      non `1fr` — la valeur par défaut d'une piste de grille est `auto`, donc
-      une cellule refuse de descendre sous son contenu et pousse la ligne au
-      lieu de la laisser rétrécir.
-
-      En dessous, une rangée simple. Le mât symétrique ne tient pas à 390 px :
-      les deux cellules latérales prennent chacune la largeur de la PLUS LARGE
-      des deux, donc l'amas de commandes se paie deux fois et le document
-      déborde à l'horizontale — en emportant la grille du catalogue avec lui. */}
-  <div
-    class="mx-auto flex max-w-[78rem] items-center gap-4 px-6 py-4 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
-  >
-    {
-      /* Le repère n'est rendu que s'il y a quelque chose à repérer : un point
-         de repère vide et nommé est une promesse que rien ne tient. */
-      model.headerLinks.length > 0 && (
-        <nav aria-label={t('shell.nav.primary')} class="flex min-w-0 items-center">
-          {/* align="start" : le bouton du menu est au bord GAUCHE de la rangée,
-              le panneau s'ouvre donc vers la droite. Ancré à droite, il partait
-              hors de l'écran (certification, étape 9). */}
-          <StoreNav
-            links={model.headerLinks}
-            class={`hidden min-w-0 items-center gap-6 lg:flex ${small}`}
-            disclosureClass={`relative lg:hidden ${small}`}
-            align="start"
-          />
-        </nav>
-      )
-    }
-
-    {/* col-start-2 explicitement : sans liens marchands la cellule de gauche
-        n'existe pas, et le nom glisserait à sa place. `mr-auto` ne sert qu'à la
-        rangée simple, où il pousse les commandes au bord droit. */}
-    <a
-      href="/"
-      aria-label={model.storeName}
-      class="mr-auto min-w-0 truncate sm:col-start-2 sm:mr-0 sm:justify-self-center"
-    >
+<header class:list={['site-header', !model.logo && 'site-header--nom']} data-menu={menu} style={variables}>
+  <div class="site-header__bar">
+    {/* `aria-label` porte le nom de la boutique, logo ou non : c'est le lien
+        d'accueil que cherchent les tests du socle et les lecteurs d'écran. */}
+    <a class="site-header__logo" href="/" aria-label={model.storeName}>
       {
         model.logo ? (
-          /* Jamais paresseuse : au-dessus de la ligne de flottaison sur chaque
-             page. Le nom reste le texte alternatif, donc l'en-tête se lit
-             pareil au lecteur d'écran et quand l'image ne charge pas. */
-          <img src={model.logo.src} alt={model.logo.alt} class="h-8 max-w-48 object-contain sm:h-9" />
+          /* Jamais paresseuse : au-dessus de la ligne de flottaison de chaque page. */
+          <img src={model.logo.src} alt={model.logo.alt} width="644" height="442" />
         ) : (
-          <span class="font-serif text-xl tracking-[-0.01em] sm:text-2xl lg:text-[1.75rem]">
-            {model.storeName}
-          </span>
+          <span>{model.storeName}</span>
         )
       }
     </a>
 
-    <div class="flex min-w-0 shrink-0 items-center justify-end gap-4 sm:col-start-3 sm:gap-5">
-      <StoreSearch
-        action={model.search.action}
-        query={model.search.query}
-        class="hidden w-40 border-b border-line pb-0.5 focus-within:border-brand md:block lg:w-52"
-        inputClass="w-full bg-transparent px-0 py-0.5 text-sm focus:outline-none"
-      />
-      {/* Le champ est réservé aux écrans larges ; ailleurs la page de recherche
-          reste atteignable par un lien. Sous `md`, des icônes : en toutes
-          lettres, « Rechercher » et « Panier » coupaient le nom de la boutique
-          sur un téléphone (certification, étape 9). */}
-      <StoreSearchLink href={model.search.action} class={`${small} md:hidden`} />
-      {model.account.enabled && <StoreAccountControl href={model.account.href} class={small} iconBelow="md" />}
+    {
+      /* Le repère n'est rendu que s'il y a un menu : un repère vide et nommé
+         est une promesse que rien ne tient. */
+      model.headerLinks.length > 0 && (
+        <nav class="site-header__nav t-label" aria-label={t('shell.nav.primary')}>
+          <StoreNav links={model.headerLinks} class="site-header__links" disclosureClass="menu" align="start" />
+        </nav>
+      )
+    }
+
+    <div class="site-header__tools">
+      <details class="search-toggle" data-fermable>
+        <summary class="icon-button" aria-label={t('shell.search.link')}>
+          <Icone name="search" />
+        </summary>
+        <div class="search-sheet">
+          <div class="search-sheet__inner">
+            <div class="search-form">
+              <div class="search-form__field">
+                <Icone name="search" />
+                <StoreSearch action={model.search.action} query={model.search.query} inputClass="search-form__input" />
+              </div>
+            </div>
+            {
+              familles.length > 0 && (
+                <p class="search-panel__shortcuts">
+                  Par famille&#8239;:
+                  {familles.map((famille) => (
+                    <a href={famille.href}>{famille.text}</a>
+                  ))}
+                </p>
+              )
+            }
+          </div>
+        </div>
+      </details>
+      {model.account.enabled && <StoreAccountControl href={model.account.href} class="icon-button tool" iconBelow="lg" />}
       {
         model.cart.enabled && (
-          <StoreCartControl
-            href={model.cart.href}
-            class="inline-flex items-center text-[11px] uppercase tracking-[0.18em] text-ink hover:text-brand"
-            iconBelow="md"
-          />
+          <span class="cart-tool">
+            <StoreCartControl href={model.cart.href} class="icon-button tool" iconBelow="lg" />
+            {/* Le compteur du socle s'écrit « (2) » dans le lien, pour les
+                lecteurs d'écran. La pastille en donne le nombre seul, recopié
+                par le script du bas ; sans script, il n'y a ni l'un ni l'autre. */}
+            <span class="icon-button__count" data-pastille-panier aria-hidden="true" hidden />
+          </span>
         )
       }
     </div>
   </div>
 </header>
+
+<script>
+  // @ts-nocheck -- script client en JS simple, comme ceux du socle
+  // Amélioration progressive : chaque élément marche sans ce script.
+
+  // La pastille du panier recopie le nombre que le socle écrit dans son lien.
+  const compteur = document.querySelector('[data-cart-count-label]');
+  const pastille = document.querySelector('[data-pastille-panier]');
+  if (compteur && pastille) {
+    const recopier = () => {
+      const nombre = (compteur.textContent ?? '').replace(/[^0-9+]/g, '');
+      pastille.textContent = nombre;
+      pastille.hidden = nombre === '';
+    };
+    new MutationObserver(recopier).observe(compteur, { childList: true, characterData: true, subtree: true });
+    recopier();
+  }
+
+  // Le menu et la recherche : un seul ouvert à la fois, refermés au clic à
+  // côté et à la touche Échap. Sous le tiroir du menu, la page ne défile pas.
+  const depliants = [...document.querySelectorAll('[data-nav-disclosure], [data-fermable]')];
+  const tiroir = document.querySelector('[data-nav-disclosure]');
+  const affiche = (element) => getComputedStyle(element).display !== 'none';
+  const retenir = () => {
+    document.documentElement.style.overflow = tiroir?.open && affiche(tiroir) ? 'hidden' : '';
+  };
+  const fermer = (sauf) => {
+    for (const depliant of depliants) if (depliant !== sauf) depliant.open = false;
+  };
+  for (const depliant of depliants) {
+    depliant.addEventListener('toggle', () => {
+      retenir();
+      if (!depliant.open) return;
+      fermer(depliant);
+      depliant.querySelector('input')?.focus();
+    });
+  }
+  document.addEventListener('click', (event) => {
+    const cible = event.target;
+    if (cible instanceof Element && !cible.closest('[data-nav-disclosure], [data-fermable]')) fermer();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const ouvert = depliants.find((depliant) => depliant.open);
+    if (!ouvert) return;
+    ouvert.open = false;
+    ouvert.querySelector('summary')?.focus();
+  });
+  // Un écran qu'on élargit jusqu'à la rangée ne garde pas un tiroir ouvert
+  // derrière elle.
+  addEventListener('resize', () => {
+    if (tiroir?.open && !affiche(tiroir)) tiroir.open = false;
+  });
+</script>

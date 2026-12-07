@@ -1,0 +1,1934 @@
+/*
+ * Maggy’s Creation · la rencontre du design system et du socle.
+ *
+ * Le design system (components.css) a été dessiné sur ses propres gabarits.
+ * La boutique, elle, reçoit du socle un conteneur de page, des commandes au
+ * balisage figé (menu, recherche, panier, galerie, formulaire d'achat,
+ * formulaire de contact) et des pages entières (catégorie, recherche, panier,
+ * commande, confirmation, 404). Cette feuille fait tenir les deux ensemble :
+ *
+ *   1. le conteneur de page et les bandes pleine largeur ;
+ *   2. l'en-tête : rangée du menu, tiroir, recherche, outils ;
+ *   3. la liste des bijoux : familles, tri, grilles, pagination ;
+ *   4. la fiche : galerie, choix, achat, volets ;
+ *   5. les pages de texte : prose, sommaire, histoire, contact ;
+ *   6. les pages du socle : titres, boutons, champs, panier, commande.
+ *
+ * Hors couche, à dessein : une règle sans couche passe devant les utilitaires
+ * que portent les pages et les commandes du socle, quelle que soit sa
+ * spécificité. Elle ne passe devant src/styles/base.css (hors couche lui
+ * aussi, et importé après) qu'avec une spécificité supérieure.
+ *
+ * Les sélecteurs visent ce que le socle garantit (ses attributs `data-`, ses
+ * noms de champs, ses rôles) avant ses classes utilitaires. Quand une classe
+ * est le seul repère, elle est lue comme un rôle : `.bg-brand` est le bouton
+ * plein, `.border-line` le filet.
+ */
+
+:root {
+  /* Les pictogrammes que la feuille pose elle-même, en masque : la couleur
+     reste celle du texte. Mêmes tracés que Icone.astro. */
+  --icone-fleche: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12h15M13.5 6l6 6-6 6"/></svg>');
+  --icone-coche: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>');
+  --icone-courriel: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.75" y="5.75" width="16.5" height="12.5" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></svg>');
+  --icone-instagram: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.75" y="3.75" width="16.5" height="16.5" rx="5"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.1" cy="6.9" r=".6"/></svg>');
+  --icone-fermer: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%232a1d14" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg>');
+  --icone-chevron: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%236a4129" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></svg>');
+
+  /* Le bord gauche du contenu, mesuré depuis le bord de l'écran. */
+  --bord: max(var(--gutter), calc((100% - var(--content-max)) / 2));
+}
+
+/* =========================================================
+   1. Le conteneur de page
+   ========================================================= */
+
+/* Là où le thème dessine la page (accueil, liste, fiche, « Notre histoire »),
+   <main> lui rend toute la largeur : les bandes vont d'un bord à l'autre de
+   l'écran et tiennent elles-mêmes leur contenu à la largeur de la page. Les
+   pages du socle gardent son conteneur, réglé par `--page-*` (tokens.css). */
+main.page-shell:has(> .vitrine) {
+  max-width: none;
+  padding: 0;
+}
+
+/* Les objets posés (plateaux, étiquettes) sont penchés : leur boîte peut
+   dépasser l'écran d'un cheveu sur un téléphone. Coupée ici, sans barre de
+   défilement ni effet sur ce qui reste collé à l'écran. */
+.vitrine {
+  overflow-x: clip;
+}
+
+/* Un navigateur sans :has() garde le conteneur du socle autour des bandes :
+   elles renoncent alors à leurs propres gouttières. */
+@supports not selector(:has(*)) {
+  .vitrine .section {
+    padding-inline: 0;
+  }
+
+  .vitrine .hero__grid {
+    width: 100%;
+  }
+}
+
+/* =========================================================
+   2. L'en-tête
+   ========================================================= */
+
+.announcement {
+  padding: 10px var(--gutter);
+  background: var(--surface-dark);
+  color: var(--text-on-dark-strong);
+  font-size: var(--text-small);
+  text-align: center;
+}
+
+.announcement a {
+  text-decoration: underline;
+}
+
+.announcement :focus-visible {
+  outline-color: var(--color-linen);
+}
+
+/* Le fond flouté passe sur un pseudo-élément. Posé sur l'en-tête lui-même, il
+   en ferait le repère de tout ce qui s'y fixe à l'écran : le tiroir du menu
+   et son voile resteraient enfermés dans la barre. */
+.site-header {
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.site-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(232 221 203 / 0.94);
+  -webkit-backdrop-filter: saturate(1.2) blur(8px);
+  backdrop-filter: saturate(1.2) blur(8px);
+}
+
+/* Le logo vient en premier dans le document (le lien d'accueil avant le
+   menu) et se place au centre. */
+.site-header__logo {
+  grid-area: 1 / 2;
+  justify-self: center;
+  min-width: 0;
+}
+
+.site-header__logo img {
+  height: auto;
+}
+
+.site-header__nav {
+  grid-area: 1 / 1;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.site-header__tools {
+  grid-area: 1 / 3;
+}
+
+/* Sans logo, le nom de la boutique en Young Serif. Les deux côtés gardent la
+   place de leurs boutons ; le nom prend le reste et se coupe proprement. */
+.site-header--nom .site-header__bar {
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+}
+
+.site-header--nom .site-header__logo {
+  width: auto;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-title-m);
+  line-height: var(--leading-title);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- La rangée du menu ---------- */
+
+/* Elle court sur toute la barre, sous le logo : les familles à gauche, les
+   pages poussées à droite jusqu'aux outils. Elle ne prend aucun clic pour
+   elle, seuls ses liens en prennent : le logo reste cliquable dessous. */
+.site-header__links {
+  position: absolute;
+  inset-block: 0;
+  left: var(--bord);
+  right: calc(var(--bord) + var(--outils, 2) * 44px + (var(--outils, 2) - 1) * 6px + var(--space-12));
+  display: none;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 34px);
+  pointer-events: none;
+}
+
+.site-header__links > a {
+  position: relative;
+  padding: 6px 0;
+  color: inherit;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.site-header__links > a::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: currentColor;
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale var(--duration-base) var(--ease-out);
+}
+
+.site-header__links > a:hover::after {
+  scale: 1 1;
+}
+
+/* Le premier lien qui ne mène ni à une catégorie ni à un produit passe à
+   droite, et ceux qui le suivent avec lui. */
+.site-header__links > a:not([href^='/categories/'], [href^='/products']) {
+  margin-left: auto;
+}
+
+.site-header__links > a:not([href^='/categories/'], [href^='/products']) ~ a:not([href^='/categories/'], [href^='/products']) {
+  margin-left: 0;
+}
+
+/* La rangée s'affiche à partir de la largeur où elle tient (liens.ts) ; en
+   dessous, et toujours avec `data-menu="tiroir"`, c'est le tiroir. */
+@media (min-width: 1100px) {
+  [data-menu='1100'] .site-header__links { display: flex; }
+  [data-menu='1100'] .menu { display: none; }
+}
+
+@media (min-width: 1200px) {
+  [data-menu='1200'] .site-header__links { display: flex; }
+  [data-menu='1200'] .menu { display: none; }
+}
+
+@media (min-width: 1280px) {
+  [data-menu='1280'] .site-header__links { display: flex; }
+  [data-menu='1280'] .menu { display: none; }
+}
+
+@media (min-width: 1360px) {
+  [data-menu='1360'] .site-header__links { display: flex; }
+  [data-menu='1360'] .menu { display: none; }
+}
+
+@media (min-width: 1440px) {
+  [data-menu='1440'] .site-header__links { display: flex; }
+  [data-menu='1440'] .menu { display: none; }
+}
+
+/* ---------- Le tiroir du menu ---------- */
+
+/* Le dépliant de <StoreNav>, un <details> natif : son bouton, puis le
+   panneau, présenté comme le tiroir du design system. */
+.menu > summary {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--text);
+  transition: background-color var(--duration-fast);
+}
+
+.menu > summary:hover {
+  background: var(--hover-wash);
+}
+
+.menu > summary > svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.125;
+  stroke-linecap: round;
+}
+
+.menu > div {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 2;
+  width: min(88vw, 400px);
+  max-width: none;
+  margin: 0;
+  padding: var(--space-16) var(--space-24) 0;
+  gap: 0;
+  border: 0;
+  background: var(--surface-page);
+  box-shadow: none;
+  color: var(--text);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Il se découvre de gauche à droite. Par un masque et non par un glissement :
+   sa boîte ne sort jamais de l'écran, même en cours de route. */
+.menu[open] > div {
+  animation: tiroir var(--duration-base) var(--ease-out);
+}
+
+@keyframes tiroir {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* En tête du tiroir, le logo de la boutique (son adresse vient de Header.astro). */
+.menu > div::before {
+  content: '';
+  flex: none;
+  width: 92px;
+  height: 63px;
+  margin-bottom: var(--space-24);
+  background: var(--logo, none) left center / contain no-repeat;
+}
+
+/* À son pied, la frise. */
+.menu > div::after {
+  content: '';
+  flex: none;
+  height: 16px;
+  margin: auto calc(-1 * var(--space-24)) 0;
+  background: conic-gradient(var(--color-sage) 25%, var(--color-linen) 0 50%, var(--color-sage) 0 75%, var(--color-linen) 0) 0 0 / 16px 16px;
+}
+
+.menu > div > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.menu > div > a:last-child {
+  margin-bottom: var(--space-32);
+}
+
+/* Les familles, en grand, séparées d'un filet. */
+.menu > div > a:is([href^='/categories/'], [href^='/products']) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-16);
+  padding: var(--space-16) 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: var(--text-title-l);
+  line-height: var(--leading-title);
+}
+
+.menu > div > a:is([href^='/categories/'], [href^='/products']):first-child {
+  border-top: 1px solid var(--line);
+}
+
+.menu > div > a:is([href^='/categories/'], [href^='/products'])::after {
+  content: '';
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--icone-fleche) center / contain no-repeat;
+  mask: var(--icone-fleche) center / contain no-repeat;
+}
+
+/* Les pages, dessous. */
+.menu > div > a:not([href^='/categories/'], [href^='/products']) {
+  margin-top: var(--space-28);
+  padding: 6px 0;
+}
+
+.menu > div > a:not([href^='/categories/'], [href^='/products']) ~ a:not([href^='/categories/'], [href^='/products']) {
+  margin-top: 0;
+}
+
+/* Ouvert, le bouton du menu est sous le tiroir. Ses deux pseudo-éléments
+   prennent le relais, et un clic sur l'un ou l'autre le referme comme un clic
+   sur lui : le voile sur le reste de la page, la croix en haut du tiroir. */
+.menu[open] > summary::before,
+.search-toggle[open] > summary::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  /* Sous le fond de l'en-tête (-1) : la barre reste claire au-dessus du voile. */
+  z-index: -2;
+  background: rgb(42 29 20 / 0.45);
+  cursor: default;
+}
+
+.menu[open] > summary::after {
+  content: '';
+  position: fixed;
+  top: var(--space-16);
+  left: calc(min(88vw, 400px) - 60px);
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--icone-fermer) center / 22px no-repeat;
+}
+
+.menu[open] > summary:hover::after {
+  background-color: var(--hover-wash);
+}
+
+.menu[open] > summary:focus-visible {
+  outline: none;
+}
+
+.menu[open] > summary:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ---------- La recherche ---------- */
+
+.search-toggle > summary {
+  list-style: none;
+}
+
+.search-toggle > summary::-webkit-details-marker {
+  display: none;
+}
+
+.search-toggle[open] > summary {
+  background: var(--hover-wash);
+}
+
+.search-toggle[open] > summary::before {
+  background: rgb(42 29 20 / 0.35);
+}
+
+/* La feuille se déplie sous la barre, sur toute la largeur de l'écran. */
+.search-sheet {
+  position: absolute;
+  inset: 100% 0 auto;
+  z-index: 1;
+  background: var(--surface-page);
+  box-shadow: var(--shadow-float);
+}
+
+.search-toggle[open] > .search-sheet {
+  animation: sheet-in var(--duration-base) var(--ease-out);
+}
+
+.search-sheet__inner {
+  width: var(--page);
+  margin-inline: auto;
+  padding: var(--space-24) 0 var(--space-32);
+}
+
+.search-form__input {
+  color: var(--text);
+}
+
+.search-panel__shortcuts a {
+  text-decoration: underline;
+}
+
+/* ---------- Les outils ---------- */
+
+.cart-tool {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Les commandes du socle montrent leur mot à partir d'une certaine largeur et
+   leur pictogramme en dessous. Ici le pictogramme, à toutes les largeurs ; le
+   mot et le compteur « (2) » restent pour les lecteurs d'écran. */
+.site-header__tools .tool > span[aria-hidden='true'] {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+}
+
+.site-header__tools .tool > span[aria-hidden='true'] > svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.25;
+}
+
+.site-header__tools .tool > span:not([aria-hidden]) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon-button__count {
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .site-header--nom .site-header__logo {
+    font-size: 1.05rem;
+  }
+}
+
+/* =========================================================
+   3. La liste des bijoux
+   ========================================================= */
+
+/* ---------- L'accueil ---------- */
+
+/* Une famille sans photo garde sa forme, en suédine ombrée. */
+.family-card__blank {
+  display: block;
+  aspect-ratio: 4 / 5;
+  background: var(--surface-sunken);
+  -webkit-mask: var(--shape, var(--shape-drop)) center / 100% 100% no-repeat;
+  mask: var(--shape, var(--shape-drop)) center / 100% 100% no-repeat;
+}
+
+.family-card__shape img {
+  height: auto;
+}
+
+.hotspot-card__foot a {
+  text-decoration: underline;
+}
+
+/* La carte du point d'intérêt reste ouverte tant qu'on y est : le lien « Voir
+   le bijou » s'atteint à la souris comme au clavier. */
+.hotspot-card:hover,
+.hotspot-card:focus-within {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+@media (max-width: 760px) {
+  .hotspot-card:hover,
+  .hotspot-card:focus-within {
+    translate: -50% 0;
+  }
+}
+
+/* L'onde du point d'intérêt bat deux fois, puis la page se repose : un
+   mouvement sans fin ne se laisse pas arrêter, et cinq secondes en tout sont
+   le plus qu'une page puisse imposer. */
+.hotspot::after {
+  animation-duration: 2.5s;
+  animation-iteration-count: 2;
+}
+
+/* ---------- Les cartes ---------- */
+
+/* Les cartes sont des <li> : dans une liste, pas de puce ni de retrait. */
+ul.product-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-card__media img {
+  height: auto;
+}
+
+.product-card__name a {
+  color: inherit;
+}
+
+.product-card__from {
+  color: var(--text-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+}
+
+/* L'ajout rapide : le « + » d'un bijou sans déclinaison. Son formulaire suit
+   le nom dans le document ; la grille de la carte le ramène sur le coin de la
+   photo, au-dessus du lien étendu à toute la carte. */
+.product-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* Dans une rangée, la carte la plus haute étire les autres : le surplus va
+     sous le texte, jamais entre la photo et le nom. */
+  align-content: start;
+}
+
+.product-card__visual {
+  grid-area: 1 / 1;
+}
+
+.product-card__info {
+  grid-area: 2 / 1;
+}
+
+.product-card__add {
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: end;
+  z-index: var(--layer-raised);
+  margin: 0 var(--space-12) var(--space-12) 0;
+}
+
+.product-card__add .quick-add {
+  position: static;
+}
+
+.product-card:focus-within .quick-add {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Sans survol possible (écran tactile), le bouton reste visible. */
+@media (hover: none) {
+  .quick-add {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .product-card__add {
+    margin: 0 var(--space-8) var(--space-8) 0;
+  }
+}
+
+/* Panier coupé dans Réglages → Général : plus d'icône de panier dans
+   l'en-tête, et plus d'ajout rapide sur les cartes. */
+body:not(:has([data-cart-open])) .product-card__add {
+  display: none;
+}
+
+/* Les grilles que le socle pose lui-même autour des cartes du thème
+   (catégorie, recherche) prennent le pas de la grille du design system. */
+.page-shell > ul:has(> .product-card) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-grid-y) var(--space-grid-x);
+}
+
+@media (max-width: 1100px) {
+  .page-shell > ul:has(> .product-card) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .page-shell > ul:has(> .product-card) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- La barre de la liste : familles et tri ---------- */
+
+.results-bar {
+  align-items: flex-start;
+}
+
+/* Les familles, en pilules. */
+.familles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.familles a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-20);
+  border: 1px solid var(--line-field);
+  border-radius: var(--radius-pill);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast),
+    border-color var(--duration-fast);
+}
+
+.familles a:hover {
+  background: var(--hover-wash);
+  border-color: var(--color-walnut);
+}
+
+/* Le tri du socle, dans la liste du thème comme sur ses pages de catégorie :
+   une ligne discrète, l'ordre en cours souligné. */
+.tri,
+.page-shell > div:has(> a[rel='nofollow']) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-20);
+  min-height: 44px;
+  margin-bottom: var(--space-section-head);
+  color: var(--text-muted);
+  font-size: var(--text-small);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.results-bar > .tri {
+  margin-bottom: 0;
+}
+
+:is(.tri, .page-shell > div:has(> a[rel='nofollow'])) > a {
+  padding: 10px 0;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+:is(.tri, .page-shell > div:has(> a[rel='nofollow'])) > a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+:is(.tri, .page-shell > div:has(> a[rel='nofollow'])) > a[aria-current='true'] {
+  color: var(--text);
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+}
+
+/* ---------- La pagination ---------- */
+
+/* Celle du thème (classe `pagination`) et celle des pages du socle. */
+.pagination a,
+.page-shell > nav[aria-label='Pagination'] :is(a, span) {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: none;
+}
+
+.page-shell > nav[aria-label='Pagination'] {
+  gap: var(--space-8);
+  margin-top: var(--space-64);
+}
+
+.page-shell > nav[aria-label='Pagination'] a:hover {
+  background: var(--hover-wash);
+}
+
+/* La page en cours : pleine. Le socle la colore de l'accent, illisible sur
+   le noyer : le libellé repasse au lin. */
+.pagination [aria-current='page'],
+.page-shell > nav[aria-label='Pagination'] [aria-current='page'] {
+  background: var(--action);
+  color: var(--action-text);
+}
+
+/* =========================================================
+   4. La fiche
+   ========================================================= */
+
+/* ---------- La galerie du socle ---------- */
+
+/* Plusieurs photos : les vignettes en colonne à gauche de la scène. */
+.galerie:has(> [data-hero-track]) {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: var(--space-20);
+  align-items: start;
+}
+
+.galerie > [data-hero-track] {
+  grid-area: 1 / 2;
+}
+
+/* La scène : en portrait, coins de 28 px, sur la suédine ombrée. */
+.galerie > [data-hero-track],
+.galerie:not(:has(> [data-hero-track])) {
+  border-radius: var(--radius-l);
+  background: var(--surface-sunken);
+}
+
+.galerie :is([data-hero-track] > img, [data-hero-veil]),
+.galerie > img {
+  height: auto;
+  aspect-ratio: 4 / 5;
+  background: var(--surface-sunken);
+}
+
+/* Les vignettes. */
+.galerie > [data-hero-track] + div {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  margin: 0;
+  /* L'anneau de la vignette en cours déborde de 4 px. */
+  padding: 4px;
+  margin: -4px;
+  overflow: visible;
+}
+
+.galerie a[href^='#pi-'] {
+  display: block;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--surface-sunken);
+  opacity: 0.65;
+  transition:
+    opacity var(--duration-fast),
+    box-shadow var(--duration-fast);
+}
+
+.galerie a[href^='#pi-']:hover,
+.galerie a[href^='#pi-']:focus-visible {
+  opacity: 1;
+}
+
+.galerie a[href^='#pi-'] > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+}
+
+/* La vignette de la photo à l'écran : pleine, cernée de noyer. Le socle y
+   pose un cadre ; l'anneau du design system le remplace. */
+.galerie a[href^='#pi-'][aria-current='true'] {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px var(--surface-page),
+    0 0 0 4px var(--color-walnut);
+}
+
+.galerie a[href^='#pi-'][aria-current='true']::after {
+  content: none;
+}
+
+/* La mention « Épuisé » du socle, en pastille du design system. */
+.galerie span.absolute {
+  left: var(--space-16);
+  top: var(--space-16);
+  padding: 7px var(--space-12);
+  background: var(--color-linen);
+  box-shadow: none;
+  color: var(--text);
+  font-size: var(--text-xsmall);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-badge);
+  text-transform: none;
+}
+
+@media (max-width: 760px) {
+  .galerie:has(> [data-hero-track]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .galerie > [data-hero-track] {
+    grid-area: auto;
+  }
+
+  .galerie > [data-hero-track] + div {
+    grid-area: auto;
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .galerie a[href^='#pi-'] {
+    flex: none;
+    width: 64px;
+  }
+}
+
+/* ---------- La fiche ---------- */
+
+.product-info .breadcrumb a,
+.page-texte .breadcrumb a {
+  color: inherit;
+}
+
+.product-info__from {
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
+.product-info__note {
+  margin-top: var(--space-8);
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
+.product-info .alert {
+  margin-bottom: var(--space-24);
+}
+
+/* La description de la cliente : la prose du socle, à la mesure de la fiche. */
+.product-info__desc.markdown-content {
+  max-width: var(--measure);
+  margin-inline: 0;
+  line-height: var(--leading-body);
+}
+
+.product-info__desc.markdown-content > :last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Le choix et l'achat ---------- */
+
+/* Le formulaire d'achat du socle, habillé. Ses champs, leurs noms et leurs
+   états sont les siens ; on ne touche qu'à leur apparence. */
+.achat {
+  margin-top: 30px;
+}
+
+.achat > form,
+.achat > div {
+  max-width: none;
+  margin-top: 0;
+}
+
+/* Le libellé du choix et, à sa suite, le nom de la variante cochée (une règle
+   par variante, écrite par ProductDetail.astro). */
+.achat__choix {
+  margin-bottom: 14px;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+}
+
+.achat__choix strong {
+  color: var(--text);
+  font-weight: var(--weight-medium);
+}
+
+.achat__echo [data-choix] {
+  display: none;
+}
+
+.achat fieldset {
+  margin: 0 0 var(--space-28);
+}
+
+.achat legend {
+  margin-bottom: 14px;
+  color: var(--text-muted);
+  font-size: var(--text-small);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Le libellé du socle reste pour les lecteurs d'écran ; à l'œil, c'est la
+   ligne au-dessus qui le porte, avec le nom du choix. */
+.achat:has(> .achat__choix) fieldset:has(input[name='variant_id']) > legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Les variantes : des pilules sur une ligne qui passe à la suivante. */
+.achat fieldset:has(input[name='variant_id']) > div {
+  flex-flow: row wrap;
+  gap: var(--space-12);
+}
+
+.achat label:has(input[name='variant_id']) {
+  position: relative;
+  justify-content: center;
+  gap: var(--space-8);
+  min-width: 64px;
+  min-height: 46px;
+  padding: 0 var(--space-20);
+  border-color: var(--line-field);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--duration-fast),
+    color var(--duration-fast),
+    border-color var(--duration-fast);
+}
+
+/* Le bouton radio couvre sa pilule, invisible : c'est lui qu'on clique. */
+.achat input[name='variant_id'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.achat input[name='variant_id']::before {
+  content: none;
+}
+
+.achat label:has(input[name='variant_id']):hover {
+  border-color: var(--color-walnut);
+}
+
+.achat label:has(input[name='variant_id']:checked) {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.achat label:has(input[name='variant_id']:checked) .text-muted {
+  color: inherit;
+}
+
+.achat label:has(input[name='variant_id']:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.achat label:has(input[name='variant_id']:disabled) {
+  border-color: var(--line);
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.achat label:has(input[name='variant_id']:disabled) input {
+  cursor: not-allowed;
+}
+
+/* Le prix de chaque variante ne s'écrit dans sa pilule que s'ils diffèrent. */
+.achat label:has(input[name='variant_id']) > span:last-child {
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+}
+
+.achat--prix-unique label:has(input[name='variant_id']) > span:last-child {
+  display: none;
+}
+
+/* Les pastilles : une pierre ronde à la teinte de la variante (`--c`, posée
+   par ProductDetail.astro). Son nom reste dans le libellé, pour les lecteurs
+   d'écran ; à l'œil, celui de la pastille cochée se lit au-dessus. */
+.achat--pastilles fieldset:has(input[name='variant_id']) > div {
+  gap: 14px;
+}
+
+.achat--pastilles label:has(input[name='variant_id']) {
+  width: 40px;
+  min-width: 0;
+  height: 40px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow:
+    inset 0 -5px 8px rgb(42 29 20 / 0.24),
+    inset 0 3px 5px rgb(243 237 227 / 0.42);
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color var(--duration-fast);
+}
+
+.achat--pastilles label:has(input[name='variant_id']) > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.achat--pastilles label:has(input[name='variant_id']:checked) {
+  background: var(--c);
+  outline-color: var(--color-walnut-deep);
+}
+
+.achat--pastilles label:has(input[name='variant_id']:focus-visible) {
+  outline: 4px double var(--color-sage-deep);
+}
+
+.achat--pastilles label:has(input[name='variant_id']:disabled) {
+  opacity: 0.35;
+}
+
+/* Les options en supplément : une ligne par option, sa case à gauche. */
+.achat label:has(input[name='extra']) {
+  padding: var(--space-12) var(--space-16);
+  border-color: var(--line-field);
+  border-radius: var(--radius-s);
+  font-size: var(--text-body);
+}
+
+.achat label:has(input[name='extra']):hover {
+  border-color: var(--color-walnut);
+}
+
+/* Le bouton : « Ajouter au panier » est l'action de la page, plein, sa flèche
+   à la suite ; « Acheter maintenant », quand la boutique le propose, passe en
+   contour. */
+.achat :is(form, div) > div:has(> button, > form),
+.achat > div:has(> form) {
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+
+/* Les deux boutons se partagent la ligne ; quand elle est trop étroite pour
+   les deux, chacun prend la sienne. Un libellé n'est jamais coupé. */
+.achat form:not([action='/express']) button[type='submit']:not([formaction]) {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-12);
+  min-height: 54px;
+  padding: 0 var(--space-28);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--action);
+  color: var(--action-text);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.achat form:not([action='/express']) button[type='submit']:not([formaction])::after {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--icone-fleche) center / contain no-repeat;
+  mask: var(--icone-fleche) center / contain no-repeat;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.achat form:not([action='/express']) button[type='submit']:not([formaction]):hover {
+  background: var(--action-hover);
+  color: var(--action-text);
+  transform: translateY(-1px);
+}
+
+.achat form:not([action='/express']) button[type='submit']:not([formaction]):hover::after {
+  transform: translateX(3px);
+}
+
+/* Sans option, le socle pose chaque bouton dans son formulaire. */
+.achat > div > form {
+  flex: 1 1 auto;
+  display: flex;
+}
+
+.achat :is(button[formaction], form[action='/express'] > button) {
+  flex: 1 1 auto;
+  min-height: 54px;
+  padding: 0 var(--space-28);
+  border: 1px solid var(--line-field);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast),
+    border-color var(--duration-fast);
+}
+
+.achat :is(button[formaction], form[action='/express'] > button):hover {
+  background: var(--hover-wash);
+  border-color: var(--color-walnut);
+}
+
+/* « Épuisé », à la place des boutons. */
+.achat span.cursor-not-allowed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 var(--space-28);
+  border-color: transparent;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+}
+
+/* ---------- Les volets ---------- */
+
+.accordion__texte {
+  font-size: var(--text-body);
+}
+
+.accordion__texte > * + * {
+  margin-top: var(--space-8);
+}
+
+.accordion__texte a {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.accordion__texte :is(ul, ol) {
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.accordion summary::marker {
+  content: '';
+}
+
+/* ---------- La carte cadeau ---------- */
+
+.gift-visual__card p {
+  margin: 0;
+}
+
+.gift-visual__title {
+  display: block;
+}
+
+/* =========================================================
+   5. Les pages de texte
+   ========================================================= */
+
+/* ---------- La prose de la cliente ---------- */
+
+/* Le socle règle la prose par les jetons `--prose-*` (tokens.css). Ce qui
+   suit est ce que les jetons ne portent pas : l'interligne des titres, la
+   graisse unique de Young Serif, les puces au noyer. */
+.markdown-content :is(h1, h2, h3) {
+  font-weight: var(--weight-regular);
+}
+
+.markdown-content.markdown-content h1 {
+  line-height: var(--leading-display);
+  margin-bottom: var(--space-28);
+}
+
+.markdown-content.markdown-content h2 {
+  line-height: var(--leading-title);
+  margin: var(--space-48) 0 var(--space-12);
+}
+
+.markdown-content.markdown-content h3 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-title);
+  margin: var(--space-28) 0 var(--space-12);
+}
+
+.markdown-content li::marker {
+  color: var(--color-walnut);
+}
+
+.markdown-content.markdown-content :is(p, ul, ol, blockquote, table) {
+  margin-bottom: var(--space-16);
+}
+
+.markdown-content.markdown-content a {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+}
+
+.markdown-content.markdown-content img {
+  border-radius: var(--radius-m);
+}
+
+/* Une citation ou une note : un filet de sauge, le texte au noyer. */
+.markdown-content.markdown-content blockquote {
+  padding-left: var(--space-20);
+  border-left: 3px solid var(--color-sage);
+  color: var(--text-muted);
+  font-style: normal;
+}
+
+.markdown-content.markdown-content blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-content.markdown-content th {
+  font-weight: var(--weight-medium);
+}
+
+.markdown-content.markdown-content :is(th, td) {
+  padding: var(--space-12) var(--space-12) var(--space-12) 0;
+  vertical-align: top;
+}
+
+/* ---------- La page de texte et son sommaire ---------- */
+
+.page-texte {
+  padding-bottom: clamp(48px, 6vw, 80px);
+}
+
+.page-texte .breadcrumb {
+  max-width: var(--page-measure, var(--prose-measure));
+  margin-inline: auto;
+}
+
+/* Avec un sommaire : il tient la colonne de gauche et suit la lecture ; la
+   prose s'aligne à sa droite. */
+.page-texte--sommaire {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+
+.page-texte--sommaire :is(.breadcrumb, .markdown-content) {
+  margin-inline: 0;
+}
+
+.toc a {
+  color: var(--text-muted);
+}
+
+@media (max-width: 1100px) {
+  .page-texte--sommaire {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Sans script, les titres n'ont pas d'ancre : le sommaire ne mènerait nulle
+   part. */
+@media (scripting: none) {
+  .page-texte--sommaire {
+    display: block;
+  }
+
+  .page-texte--sommaire .toc {
+    display: none;
+  }
+
+  .page-texte--sommaire :is(.breadcrumb, .markdown-content) {
+    margin-inline: auto;
+  }
+}
+
+/* ---------- « Notre histoire » ---------- */
+
+/* Une photo posée dans une zone arrive dans son paragraphe : on ne garde
+   que la photo, à la forme de son cadre. */
+.photo-posee :is(p, div) {
+  margin: 0;
+}
+
+.photo-posee img:not(.seal) {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.arch-photo.photo-posee img:not(.seal) {
+  border-radius: var(--radius-arch);
+}
+
+.split__photo.photo-posee img {
+  border-radius: var(--radius-m);
+}
+
+/* Dans les bandes du thème, la prose prend la mesure et le pas du design
+   system, sans se centrer. */
+.vitrine .markdown-content,
+.page-contact .markdown-content {
+  max-width: var(--measure);
+  margin-inline: 0;
+  line-height: var(--leading-body);
+}
+
+.vitrine .markdown-content > :last-child,
+.page-contact .markdown-content > :last-child {
+  margin-bottom: 0;
+}
+
+.vitrine .prose > .markdown-content {
+  max-width: none;
+}
+
+.story__seul,
+.split__seul {
+  max-width: 44rem;
+}
+
+.section--accent .markdown-content a {
+  color: inherit;
+}
+
+/* ---------- « Contact » ---------- */
+
+/* Le gabarit dessine la colonne de gauche ; le socle pose son formulaire à la
+   suite, dans <main>. Côte à côte, comme dans le design system. */
+main.page-shell:has(> .page-contact) {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--space-split);
+  align-items: start;
+  align-content: start;
+  padding-bottom: clamp(80px, 9vw, 120px);
+}
+
+main.page-shell:has(> .page-contact):not(:has(> .contact-frame)) {
+  grid-template-columns: minmax(0, 44rem);
+}
+
+main.page-shell:has(> .page-contact) > .contact-frame {
+  max-width: none;
+  margin: 0;
+}
+
+.page-contact__texte {
+  margin-top: var(--space-24);
+}
+
+.page-contact .contact__photo {
+  margin-top: var(--space-48);
+  max-width: 26rem;
+}
+
+/* Les coordonnées : une liste de liens, chacun avec son pictogramme. */
+.contact__channels :is(ul, ol) {
+  display: grid;
+  gap: var(--space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact__channels p {
+  margin: 0;
+}
+
+.contact__channels a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.contact__channels a:hover {
+  text-decoration: underline;
+}
+
+.contact__channels a::before {
+  content: '';
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--icone-fleche) center / contain no-repeat;
+  mask: var(--icone-fleche) center / contain no-repeat;
+}
+
+.contact__channels a[href^='mailto:']::before {
+  -webkit-mask-image: var(--icone-courriel);
+  mask-image: var(--icone-courriel);
+}
+
+.contact__channels a[href*='instagram.com']::before {
+  -webkit-mask-image: var(--icone-instagram);
+  mask-image: var(--icone-instagram);
+}
+
+/* Le formulaire du socle, dans son panneau de lin. */
+.contact-frame {
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: var(--radius-l);
+  background: var(--surface-raised);
+}
+
+.contact-frame h2 {
+  font-size: var(--text-title-l);
+  line-height: var(--leading-title);
+  letter-spacing: 0;
+}
+
+.contact-frame form > * + * {
+  margin-top: var(--space-20);
+}
+
+@media (max-width: 760px) {
+  main.page-shell:has(> .page-contact) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* =========================================================
+   6. Les pages du socle
+   ========================================================= */
+
+/* Catégorie, recherche, panier, commande, confirmation, 404 : le socle les
+   dessine avec ses utilitaires. Les jetons de tokens.css leur donnent déjà les
+   couleurs, les fontes et les rayons ; ce qui suit leur donne les titres, les
+   boutons, les champs et les panneaux du design system. */
+
+/* ---------- Titres ---------- */
+
+.page-shell h1.font-serif {
+  font-size: var(--text-page-title);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+:is(.page-shell, [data-cart-panel]) h2.font-serif {
+  font-size: var(--text-title-l);
+  line-height: var(--leading-title);
+  letter-spacing: 0;
+}
+
+/* Les pages étroites du socle (paiement, virement) : un titre de page y
+   tiendrait sur quatre lignes. Il y prend la taille d'un titre de section. */
+.page-shell :is(.max-w-md, .max-w-sm) h1.font-serif {
+  font-size: var(--text-section);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+}
+
+/* Une phrase ne s'écrit pas en capitales : le compte des résultats de la
+   recherche (« 5 résultats pour… ») reprend le petit texte courant. */
+.page-shell > p.uppercase {
+  color: var(--text-muted);
+  font-size: var(--text-small);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* La phrase sous le titre d'une page centrée du socle (page introuvable) : en
+   texte courant, comme l'accroche d'un état vide du design system. */
+.page-shell > section.text-center > h1 + p {
+  font-size: var(--text-body);
+}
+
+/* Un intertitre que le socle écrit en petites capitales espacées est un
+   libellé : en Jost, comme tous les libellés. Young Serif ne s'écrit jamais
+   en capitales espacées. */
+:is(h2, h3, h4).uppercase {
+  font-family: var(--font-text);
+  font-weight: var(--weight-medium);
+}
+
+/* Le fil d'Ariane d'une catégorie : comme celui des pages du thème. */
+.page-shell > nav:first-child {
+  margin-bottom: var(--space-28);
+  color: var(--text-muted);
+  font-size: var(--text-small);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.page-shell > nav:first-child a:hover {
+  text-decoration: underline;
+}
+
+/* La phrase d'une catégorie, en chapeau. */
+.page-shell > h1 + p.text-muted {
+  max-width: var(--measure);
+  font-size: var(--text-lead);
+}
+
+/* ---------- Boutons ---------- */
+
+/* Le bouton plein du socle (`.bg-brand`) : une pilule, libellé en capitales. */
+:is(.page-shell, [data-cart-panel]) :is(button, a).bg-brand {
+  min-height: 54px;
+  padding: 17px var(--space-28);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-label);
+  line-height: 20px;
+  text-transform: uppercase;
+  transition:
+    background-color var(--duration-fast),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+:is(.page-shell, [data-cart-panel]) :is(button, a).bg-brand:not(.text-left) {
+  text-align: center;
+}
+
+:is(.page-shell, [data-cart-panel]) :is(button, a).bg-brand:hover {
+  transform: translateY(-1px);
+}
+
+/* Les boutons à deux lignes (un moyen de paiement et sa précision) : la
+   seconde reste en minuscules. */
+:is(.page-shell, [data-cart-panel]) :is(button, a).rounded-lg {
+  padding: var(--space-12) var(--space-28);
+  border-radius: var(--radius-pill);
+}
+
+:is(.page-shell, [data-cart-panel]) :is(button, a).rounded-lg .text-xs {
+  margin-top: 2px;
+  font-weight: var(--weight-regular);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Le bouton en contour (`rounded-md border border-line`) : une pilule au filet
+   d'écorce. `rounded-md` le distingue des vignettes de la galerie, qui portent
+   le même filet. */
+:is(.page-shell, [data-cart-panel]) :is(button, a):is(.rounded-md, .rounded-lg).border.border-line {
+  border-color: var(--line-field);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+}
+
+:is(.page-shell, [data-cart-panel]) :is(button, a):is(.rounded-md, .rounded-lg).border.border-line:hover {
+  background: var(--hover-wash);
+  border-color: var(--color-walnut);
+}
+
+:is(.page-shell, [data-cart-panel]) button.border.border-line.px-3 {
+  min-height: 52px;
+  padding-inline: var(--space-20);
+}
+
+/* Les petites actions en capitales (« Mettre à jour », « Retirer ») : des
+   liens soulignés, comme dans le design system. */
+:is(.page-shell, [data-cart-panel]) button.text-faint {
+  color: var(--text-muted);
+  font-size: var(--text-small);
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+:is(.page-shell, [data-cart-panel]) button.text-faint:hover {
+  color: var(--text);
+}
+
+/* ---------- Champs ---------- */
+
+:is(.page-shell, [data-cart-panel]) :is(input:not([type='checkbox'], [type='radio'], [type='hidden'], [type='number']), select, textarea).border {
+  min-height: 52px;
+  padding: 0 18px;
+  border-color: var(--line-field);
+  border-radius: var(--radius-s);
+  background-color: var(--color-linen);
+  color: var(--text);
+  font-size: var(--text-input);
+  transition:
+    border-color var(--duration-fast),
+    box-shadow var(--duration-fast);
+}
+
+:is(.page-shell, [data-cart-panel]) :is(input, select, textarea).border:hover {
+  border-color: var(--color-walnut);
+}
+
+:is(.page-shell, [data-cart-panel]) :is(input, select, textarea).border:focus-visible {
+  outline: none;
+  border-color: var(--color-walnut-deep);
+  box-shadow: 0 0 0 3px rgb(106 65 41 / 0.18);
+}
+
+:is(.page-shell, [data-cart-panel]) textarea.border {
+  min-height: 132px;
+  padding-block: 14px;
+  line-height: var(--leading-body);
+  resize: vertical;
+}
+
+:is(.page-shell, [data-cart-panel]) select.border {
+  appearance: none;
+  padding-right: 48px;
+  background-image: var(--icone-chevron);
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 20px;
+}
+
+/* Le petit sélecteur de pays du panier garde sa taille. */
+:is(.page-shell, [data-cart-panel]) select.border.py-1\.5 {
+  min-height: 44px;
+  padding-left: var(--space-12);
+}
+
+::placeholder {
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+/* Le champ de recherche de la page de recherche : celui de l'en-tête. */
+.page-shell > form[role='search'] {
+  max-width: 40rem;
+}
+
+.page-shell > form[role='search'] input {
+  min-height: 58px;
+  padding: 0 var(--space-24);
+  border: 1px solid var(--line-field);
+  border-radius: var(--radius-pill);
+  background: var(--color-linen);
+  font-size: var(--text-lead);
+}
+
+.page-shell > form[role='search'] input:focus-visible {
+  outline: none;
+  border-color: var(--color-walnut-deep);
+  box-shadow: 0 0 0 3px rgb(106 65 41 / 0.18);
+}
+
+/* La quantité, dans le panier. */
+:is(.page-shell, [data-cart-panel]) input[type='number'] {
+  width: 64px;
+  min-height: 44px;
+  padding: 0 var(--space-8);
+  border: 1px solid var(--line-field);
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+
+:is(.page-shell, [data-cart-panel]) input[type='number']:focus-visible {
+  outline: none;
+  border-color: var(--color-walnut-deep);
+  box-shadow: 0 0 0 3px rgb(106 65 41 / 0.18);
+}
+
+/* Cases et boutons radio : un seul contrôle, dessiné dans la palette. */
+:is(.page-shell, [data-cart-panel]) input:is([type='checkbox'], [type='radio']) {
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  border: 1.5px solid var(--line-field);
+  border-radius: var(--radius-xs);
+  background: var(--color-linen);
+  vertical-align: middle;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast),
+    border-color var(--duration-fast);
+}
+
+:is(.page-shell, [data-cart-panel]) input[type='radio'] {
+  border-radius: 50%;
+}
+
+:is(.page-shell, [data-cart-panel]) input:is([type='checkbox'], [type='radio'])::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: var(--color-linen);
+  scale: 0;
+  transition: scale var(--duration-fast) var(--ease-out);
+  -webkit-mask: var(--icone-coche) center / contain no-repeat;
+  mask: var(--icone-coche) center / contain no-repeat;
+}
+
+:is(.page-shell, [data-cart-panel]) input[type='radio']::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  -webkit-mask: none;
+  mask: none;
+}
+
+:is(.page-shell, [data-cart-panel]) input:is([type='checkbox'], [type='radio']):hover {
+  border-color: var(--color-walnut);
+}
+
+:is(.page-shell, [data-cart-panel]) input:is([type='checkbox'], [type='radio']):checked {
+  border-color: var(--action);
+  background: var(--action);
+}
+
+:is(.page-shell, [data-cart-panel]) input:is([type='checkbox'], [type='radio']):checked::before {
+  scale: 1;
+}
+
+/* ---------- Panneaux et choix ---------- */
+
+/* Un choix en carte (un tarif de livraison, un point relais) : coché, il est
+   cerné deux fois. */
+.page-shell :is(label, div).rounded-lg.border:has(input[type='radio']) {
+  border-color: var(--line-field);
+  transition:
+    border-color var(--duration-fast),
+    box-shadow var(--duration-fast);
+}
+
+.page-shell label.rounded-lg.border:has(input[type='radio']),
+.page-shell div.rounded-lg.border:has(input[type='radio']) > label {
+  padding: 18px 22px;
+}
+
+.page-shell :is(label, div).rounded-lg.border:has(input[type='radio']):hover {
+  border-color: var(--color-walnut);
+}
+
+.page-shell :is(label, div).rounded-lg.border:has(input[type='radio']:checked) {
+  border-color: var(--action);
+  box-shadow: inset 0 0 0 1px var(--action);
+}
+
+.page-shell :is(label, div).rounded-lg.border:has(input[type='radio']:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ---------- Le panier ---------- */
+
+/* Les lignes à gauche, le récapitulatif à droite dans son panneau de lin,
+   qui suit la lecture. Le socle les pose l'un sous l'autre. */
+main.page-shell:has(> ul input[name^='qty:']) {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  column-gap: clamp(28px, 4vw, 64px);
+  align-items: start;
+  align-content: start;
+  padding-bottom: clamp(80px, 9vw, 120px);
+}
+
+main.page-shell:has(> ul input[name^='qty:']) > * {
+  grid-column: 1 / -1;
+}
+
+main.page-shell:has(> ul input[name^='qty:']) > ul {
+  grid-column: 1;
+}
+
+main.page-shell:has(> ul input[name^='qty:']) > ul + div {
+  grid-column: 2;
+  position: sticky;
+  top: var(--sticky-top);
+  margin-top: 0;
+}
+
+main.page-shell:has(> ul input[name^='qty:']) > ul + div > div {
+  max-width: none;
+  padding: clamp(24px, 3vw, 36px);
+  border-radius: var(--radius-l);
+  background: var(--surface-raised);
+}
+
+/* Une ligne du panier (page et tiroir) : la photo en portrait, le nom en
+   Young Serif. */
+main.page-shell:has(> ul input[name^='qty:']) > ul > li {
+  padding-block: var(--space-24);
+}
+
+main.page-shell > ul > li > a > img,
+[data-cart-body] li > a > img {
+  width: 112px;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-s);
+}
+
+@media (max-width: 760px) {
+  main.page-shell > ul > li > a > img {
+    width: 84px;
+  }
+}
+
+/* Le panneau du récapitulatif s'annonce, comme dans le design system. */
+main.page-shell:has(> ul input[name^='qty:']) > ul + div > div::before {
+  content: 'Récapitulatif';
+  display: block;
+  margin-bottom: var(--space-20);
+  font-family: var(--font-display);
+  font-size: var(--text-title-l);
+  line-height: var(--leading-title);
+}
+
+/* La remise d'un code (carte cadeau, code promo) : en sauge foncé, le libellé
+   comme le montant, au panier, dans le tiroir et à la commande. */
+[data-discount-line],
+[data-discount-line] > span {
+  color: var(--success);
+}
+
+[data-cart-body] li > a > img {
+  width: 72px;
+}
+
+main.page-shell > ul > li > a > span > span:first-child,
+[data-cart-body] li > div > a {
+  font-family: var(--font-display);
+  font-size: var(--text-title-s);
+  line-height: var(--leading-title);
+  white-space: normal;
+}
+
+main.page-shell > ul > li > a > span > span:first-child {
+  font-size: var(--text-title-m);
+}
+
+@media (max-width: 1100px) {
+  main.page-shell:has(> ul input[name^='qty:']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  main.page-shell:has(> ul input[name^='qty:']) > ul + div {
+    grid-column: 1;
+    position: static;
+    margin-top: var(--space-40);
+  }
+}
+
+/* ---------- Le tiroir du panier ---------- */
+
+[data-cart-backdrop] {
+  background-color: rgb(42 29 20 / 0.45);
+}
+
+[data-cart-panel] {
+  box-shadow: var(--shadow-float);
+}
+
+/* La croix : un bouton rond de 44 px, comme ceux de l'en-tête. Elle porte la
+   classe des petites actions soulignées du socle : ici, pas de soulignement. */
+[data-cart-panel] button[data-cart-close] {
+  border-radius: 50%;
+  color: var(--text);
+  font-size: 1.75rem;
+  font-weight: var(--weight-regular);
+  line-height: 1;
+  text-decoration: none;
+}
+
+[data-cart-panel] button[data-cart-close]:hover {
+  background: var(--hover-wash);
+  color: var(--text);
+}
+
+/* ---------- La commande et sa confirmation ---------- */
+
+/* Le tableau et les encarts de la confirmation gardent une mesure de lecture. */
+.page-shell > :is(div.overflow-hidden, section.rounded-lg) {
+  max-width: 46rem;
+}
+
+.page-shell > section.rounded-lg {
+  padding: var(--space-24);
+}
+
+/* ---------- Encadré d'une page ---------- */
+
+.markdown-content.markdown-content .markdown-box {
+  border-radius: var(--radius-m);
+}

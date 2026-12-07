@@ -1,35 +1,79 @@
 ---
 import type { ContentPageModel } from '../../features/storefront/models';
+import { t } from '../../features/i18n';
 
 /**
- * Atelier — la lettre.
+ * Maggy’s Creation : la page de texte (« Basique »).
  *
- * Le cadre est volontairement nu : ce sont les jetons `--prose-*` de
- * `tokens.css` qui portent ce thème ici — une justification courte (36rem), un
- * interligne ouvert, une old style à empattements — et non des classes posées
- * autour du texte du marchand.
+ * Les pages d'information de la cliente : livraison et retours, conditions de
+ * vente, mentions légales, confidentialité. Le fil d'Ariane, le titre en Young
+ * Serif, puis sa prose ; à partir de trois intertitres, un sommaire se pose à
+ * gauche et suit la lecture, comme dans le design system.
  *
- * Deux choses restent :
+ * Le sommaire se lit dans le corps déjà rendu : ses entrées sont les titres de
+ * niveau 2, dans l'ordre. Le socle ne donne pas d'ancre aux titres d'une page ;
+ * le petit script en ligne les numérote (`partie-1`, `partie-2`…) avant le
+ * premier affichage. Sans script, le sommaire ne mènerait nulle part : la
+ * feuille de style le retire (boutique.css, `scripting: none`).
  *
- *   `markdown-content` est le crochet auquel toute la typographie de prose est
- *   accrochée. Le retirer déshabille d'un coup chaque page écrite par le
- *   marchand.
- *
- *   `style={model.layoutStyle}` porte le gabarit choisi dans l'administration —
- *   la largeur et l'alignement du titre. Le retirer ramène silencieusement
- *   chaque page à la largeur par défaut.
- *
- * Le corps arrive déjà rendu et assaini : ce fichier ne parse pas de Markdown,
- * n'échappe rien et ne choisit aucun gabarit.
+ * Deux choses sont le contrat du socle et restent telles quelles :
+ * `markdown-content`, à quoi tient toute la typographie de la prose, et
+ * `style={model.layoutStyle}`, qui porte la largeur et l'alignement du titre
+ * choisis dans l'éditeur. Le corps arrive rendu et assaini.
  */
 interface Props {
   model: ContentPageModel;
 }
 
 const { model } = Astro.props;
+
+// Le texte de chaque intertitre, balises retirées ; les entités restent
+// encodées, d'où `set:html` plus bas.
+const intertitres = [...model.html.matchAll(/<h2(?:\s[^>]*)?>([\s\S]*?)<\/h2>/g)].map((trouve) =>
+  trouve[1].replace(/<[^>]+>/g, '').trim(),
+);
+const sommaire = intertitres.length >= 3;
 ---
 
-<article class="markdown-content py-10" data-page-layout={model.layout} style={model.layoutStyle}>
-  <h1>{model.title}</h1>
-  <Fragment set:html={model.html} />
-</article>
+<div class:list={['page-texte', sommaire && 'page-texte--sommaire']} data-sommaire={sommaire || undefined}>
+  {
+    sommaire && (
+      <nav class="toc" aria-labelledby="titre-sommaire">
+        <p class="toc__title" id="titre-sommaire">
+          Sommaire
+        </p>
+        <ol>
+          {intertitres.map((intertitre, rang) => (
+            <li>
+              <a href={`#partie-${rang + 1}`} set:html={intertitre} />
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )
+  }
+  <div class="page-texte__corps">
+    <nav aria-label={t('shell.nav.breadcrumb')}>
+      <ol class="breadcrumb">
+        <li>
+          <a href="/">{t('shell.nav.home')}</a>
+        </li>
+        <li aria-current="page">{model.title}</li>
+      </ol>
+    </nav>
+    <article class="markdown-content" data-page-layout={model.layout} style={model.layoutStyle}>
+      <h1>{model.title}</h1>
+      <Fragment set:html={model.html} />
+    </article>
+  </div>
+</div>
+
+{
+  sommaire && (
+    <script is:inline>
+      document.querySelectorAll('[data-sommaire] article h2').forEach((titre, rang) => {
+        if (!titre.id) titre.id = `partie-${rang + 1}`;
+      });
+    </script>
+  )
+}
