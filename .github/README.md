@@ -1,15 +1,19 @@
 # Maggy’s Creation
 
-La boutique en ligne Maggy’s Creation, sur le socle Minshop (v0.13.0 à sa création).
+La boutique en ligne de Maggy’s Creation, bijoux colorés faits main en Aveyron,
+construite par Studio Maestro sur le socle Minshop.
 
-- **Production** : https://maggys-creation.fr
-- **Manifeste** : [`client/client.yaml`](../client/client.yaml)
+![L’accueil de la boutique](../client/docs/captures/accueil.jpg)
+
+![Une fiche produit](../client/docs/captures/fiche-produit.jpg)
+
+- **Adresse** : https://maggys-creation.fr (la page d’attente y reste en ligne jusqu’à l’ouverture)
+- **La boutique, mode d’emploi** : [`client/README.md`](../client/README.md)
+- **Design system** : [`client/docs/DESIGN.md`](../client/docs/DESIGN.md)
 - **Thème** : [`src/themes/maggys/`](../src/themes/maggys/)
-- **Catalogue** : [`imports/`](../imports/)
-
-Cette page est celle de la boutique : `shopctl new` l'a écrite, et le socle ne
-la touche jamais. GitHub l'affiche en page d'accueil du dépôt à la place du
-README du socle. Présentez-y la boutique : captures, contenu, mise en ligne.
+- **Guide de la cliente** : [`client/guide/`](../client/guide/), affiché dans l’administration
+- **Contenus d’exemple** : [`imports/`](../imports/), provisoires et fictifs
+- **Manifeste** : [`client/client.yaml`](../client/client.yaml)
 
 La documentation du socle, commune à toutes les boutiques, reste dans
 [`README.md`](../README.md), [`CUSTOMIZING.md`](../CUSTOMIZING.md) et
