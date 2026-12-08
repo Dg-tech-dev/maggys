@@ -3,9 +3,8 @@
  *
  * Quand toutes les variantes d'un bijou portent un nom de cette liste (une
  * pierre, une couleur), la fiche les montre en pastilles rondes à leur teinte,
- * comme dans le design system, et le point d'intérêt de l'accueil en montre la
- * rangée. Un libellé inconnu suffit à revenir aux pilules de texte : rien n'est
- * jamais deviné.
+ * comme dans le design system. Un libellé inconnu suffit à revenir aux pilules
+ * de texte : rien n'est jamais deviné.
  *
  * Les teintes sont celles des pierres et des matières de l'atelier, posées à
  * l'œil sur la suédine ; ajouter une ligne ici suffit à faire reconnaître un

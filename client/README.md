@@ -57,9 +57,9 @@ où chaque donnée propre à la boutique attend sous un `[À COMPLÉTER]`.
 
 Dans l'administration : les produits et leurs photos, les catégories, les
 pages, les menus, les textes de l'accueil et du pied de page (Textes du
-thème), le produit mis en avant, les codes promo et les cartes cadeaux, la
-livraison. Le guide intégré (Admin → Guide) l'explique écran par écran ; ses
-chapitres propres à cette boutique sont dans `client/guide/`.
+thème), les codes promo et les cartes cadeaux, la livraison. Le guide
+intégré (Admin → Guide) l'explique écran par écran ; ses chapitres propres à
+cette boutique sont dans `client/guide/`.
 
 Seules les photos fixes de l'accueil (plateau d'ouverture, matières, bande de
 l'histoire, vignettes Instagram) demandent une intervention : elles sont dans

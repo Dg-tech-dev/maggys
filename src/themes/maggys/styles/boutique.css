@@ -496,34 +496,6 @@ main.page-shell:has(> .vitrine) {
   height: auto;
 }
 
-.hotspot-card__foot a {
-  text-decoration: underline;
-}
-
-/* La carte du point d'intérêt reste ouverte tant qu'on y est : le lien « Voir
-   le bijou » s'atteint à la souris comme au clavier. */
-.hotspot-card:hover,
-.hotspot-card:focus-within {
-  opacity: 1;
-  translate: 0 0;
-  pointer-events: auto;
-}
-
-@media (max-width: 760px) {
-  .hotspot-card:hover,
-  .hotspot-card:focus-within {
-    translate: -50% 0;
-  }
-}
-
-/* L'onde du point d'intérêt bat deux fois, puis la page se repose : un
-   mouvement sans fin ne se laisse pas arrêter, et cinq secondes en tout sont
-   le plus qu'une page puisse imposer. */
-.hotspot::after {
-  animation-duration: 2.5s;
-  animation-iteration-count: 2;
-}
-
 /* ---------- Les cartes ---------- */
 
 /* Les cartes sont des <li> : dans une liste, pas de puce ni de retrait. */

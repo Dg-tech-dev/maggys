@@ -205,11 +205,11 @@ Une palette de matières (suédine, lin, noyer) où le sauge demandé par la cli
 - **Encre sauge** (#233021): tout texte posé sur le sauge (5,5:1).
 
 ### Tertiary
-- **Or** (#c4993f): l’étoile des fermoirs (point du plateau, étiquette « Coup de cœur », stock faible). Décoratif sur fond clair (2,0:1), lisible sur noyer foncé (5,5:1).
+- **Or** (#c4993f): l’étoile des fermoirs (étiquette « Coup de cœur », stock faible). Décoratif sur fond clair (2,0:1), lisible sur noyer foncé (5,5:1).
 
 ### Neutral
 - **Suédine** (#e8ddcb): fond de toutes les pages.
-- **Lin** (#f3ede3): surfaces posées (bande des nouveautés, récapitulatifs, panneaux de formulaire, étiquettes, bulles) et fond des champs.
+- **Lin** (#f3ede3): surfaces posées (bande des nouveautés, récapitulatifs, panneaux de formulaire, étiquettes) et fond des champs.
 - **Suédine ombrée** (#ddcfb7): puits d’image en attente, scène de la galerie produit, bouton désactivé.
 - **Encre** (#2a1d14): texte principal (12,2:1 sur suédine).
 - **Écorce** (#8b6a4f): bords des champs, cases et cartes d’options (3,7:1 sur suédine, au-dessus du seuil de 3:1).
@@ -237,7 +237,7 @@ Une palette de matières (suédine, lin, noyer) où le sauge demandé par la cli
 - **Headline produit** (400, clamp(2.4rem, 3.6vw, 3.4rem), 1.02): nom du bijou sur sa fiche.
 - **Headline section** (400, clamp(2rem, 3.4vw, 3rem), 1.08): titres de section (« Les nouveautés », « Nos matières »).
 - **Lead display** (400, clamp(1.4rem, 2.2vw, 1.9rem), 1.32): chapô de « Notre histoire ».
-- **Title L / M / S** (400, 1.6 / 1.35 / 1.15rem, 1.2): titres de panneaux et familles / noms de bijoux en grille, au panier, termes des matières / titres du pied de page, accordéons, bulles.
+- **Title L / M / S** (400, 1.6 / 1.35 / 1.15rem, 1.2): titres de panneaux et familles / noms de bijoux en grille, au panier, termes des matières / titres du pied de page, accordéons.
 - **Body** (400, 1.0625rem soit 17 px, 16 px sous 760 px, 1.6): texte courant, 34 rem de large au plus.
 - **Input** (400, 1rem soit 16 px, 1.6): texte saisi dans les champs, pour éviter le zoom automatique des téléphones.
 - **Body small** (400, 0.9rem, 1.6): matières, options, aides, fil d’Ariane.
@@ -264,9 +264,9 @@ Hybride et strict : les objets réels portent une ombre portée douce et décal�
 ### Shadow Vocabulary
 - **Objet posé** (`filter: drop-shadow(0 34px 38px rgb(59 36 22 / 0.26)) drop-shadow(0 8px 10px rgb(59 36 22 / 0.18))`): plateaux détourés de l’accueil, des matières, de la galerie et de la page d’attente. L’ombre est portée par la photo elle-même, jamais par un bloc qui contient un élément animé ou déplacé au défilement : le navigateur la recalculerait à chaque image.
 - **Forme découpée** (`filter: drop-shadow(0 20px 22px rgb(59 36 22 / 0.2)) drop-shadow(0 4px 6px rgb(59 36 22 / 0.12))`): photos de familles et en-tête de collection.
-- **Flottant** (`box-shadow: 0 18px 40px rgb(42 29 20 / 0.22)`): bulle du point, notification d’ajout, panneau de recherche.
+- **Flottant** (`box-shadow: 0 18px 40px rgb(42 29 20 / 0.22)`): notification d’ajout, panneau de recherche.
 - **Étiquette posée** (`box-shadow: 0 12px 26px rgb(42 29 20 / 0.18)`): légende posée sur un plateau.
-- **Sceau** (`box-shadow: 0 16px 30px rgb(35 48 33 / 0.3)`) et **point** (`box-shadow: 0 6px 14px rgb(42 29 20 / 0.28)`).
+- **Sceau** (`box-shadow: 0 16px 30px rgb(35 48 33 / 0.3)`).
 
 ### Named Rules
 **La règle des objets posés.** Une ombre signifie « cet objet est posé sur la table ». Un élément d’interface qui n’est pas un objet ni un élément temporaire n’a pas d’ombre.
@@ -312,8 +312,8 @@ Angles doux et formes de galets. Rayons : 6 px (cases), 14 px (champs, vignettes
 - **Recherche:** panneau qui descend du haut, champ pilule et raccourcis par famille.
 - **Pied de page:** bordure damier de 32px puis noyer foncé ; logo rond, Boutique, La marque, Informations (cinq pages légales) ; mention « Site réalisé par Studio Maestro » en bas à droite.
 
-### Plateau posé et point
-Le plateau détouré (cut-out transparent) est incliné à −9° avec l’ombre d’objet, se pose en 1,4s au chargement et dérive de 4° au défilement. Une étoile dorée sur un disque lin marque un bijou, entourée d’une onde qui bat deux fois à l’arrivée puis s’arrête ; au survol, au focus ou au toucher elle ouvre une bulle lin (nom, matière, pierres en pastilles, prix, lien). Sans détourage, une photo découpée en goutte prend la même place.
+### Plateau posé
+Le plateau détouré (cut-out transparent) est incliné à −9° avec l’ombre d’objet, se pose en 1,4s au chargement et dérive de 4° au défilement. Sans détourage, une photo découpée en goutte prend la même place. La photo est seule sur le plateau : le point d’intérêt du design system (étoile, onde et bulle) n’est pas repris, et ses règles restent dans `styles/components.css`, copie conforme, sans rien qui les emploie.
 
 ### Familles
 Photo découpée dans la forme de sa famille avec l’ombre de forme, nom centré en Young Serif suivi d’une flèche ; au survol la forme se soulève de 8px et pivote de −1,5°. Variante réduite de 120px pour les états vides.

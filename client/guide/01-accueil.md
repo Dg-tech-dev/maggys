@@ -1,6 +1,6 @@
 ## L’accueil de votre boutique
 
-L’accueil se lit en six parties, de haut en bas : l’ouverture avec son grand titre et son plateau de bijoux, vos familles de bijoux, les nouveautés, vos matières, votre histoire, puis votre compte Instagram. Vous changez vous-même les textes, le bijou mis en avant, les photos des familles et les bijoux des nouveautés.
+L’accueil se lit en six parties, de haut en bas : l’ouverture avec son grand titre et son plateau de bijoux, vos familles de bijoux, les nouveautés, vos matières, votre histoire, puis votre compte Instagram. Vous changez vous-même les textes, les photos des familles et les bijoux des nouveautés.
 
 ### Changer un texte de l’accueil
 
@@ -9,16 +9,6 @@ L’accueil se lit en six parties, de haut en bas : l’ouverture avec son gra
 3. Modifiez le texte, puis cliquez sur **Enregistrer les textes**.
 
 Un champ vidé reprend le texte d’origine. Le chapitre [Textes du thème](#guide-themeTexts) explique le reste de cet écran.
-
-### Choisir le bijou présenté sur le plateau
-
-Sur la grande photo de l’ouverture, une étoile ouvre une petite carte : le nom d’un bijou, ses matières, ses pierres et son prix.
-
-1. Ouvrez **Réglages** et descendez jusqu’à **Produit mis en avant**.
-2. Choisissez le bijou dans la liste **Produit que le thème met en avant**.
-3. Enregistrez.
-
-Tant que vous ne choisissez rien, la carte présente le bijou le plus récent en stock.
 
 ### Changer la photo d’une famille
 
@@ -45,3 +35,5 @@ Les champs « Instagram : nom du compte » et « Instagram : adresse d
 ### Ce que vous ne pouvez pas changer vous-même
 
 Les photos de l’accueil font partie du dessin de la boutique : le plateau de l’ouverture, le plateau des matières, la photo de l’histoire et les cinq images de la partie Instagram. Pour en changer une, envoyez la nouvelle photo à Studio Maestro.
+
+Dans **Réglages**, la rubrique **Produit mis en avant** reste sans effet dans votre boutique, car l’accueil ne met aucun bijou en vedette.
