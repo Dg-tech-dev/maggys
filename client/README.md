@@ -75,28 +75,33 @@ Les règles du design et la façon de régénérer la signature sont dans
 
 ## Avant la mise en ligne
 
-À saisir dans Admin → Réglages, une fois la boutique déployée :
+La marche à suivre est celle du socle, `docs/operations/mise-en-ligne.md` :
+ressources, mot de passe de l'administration posé avant le premier déploiement
+(`npm run shopctl -- admin password`), déploiement, certification et recette.
+Ce qui est propre à cette boutique :
 
-- le mot de passe de l'administration (assistant de première installation) ;
-- les clés Stripe, pour le paiement par carte ;
-- la clé Resend et l'adresse d'expédition des e-mails, puis le destinataire du
-  formulaire de contact (la page « Contact » se désigne ensuite) ;
-- les clés Boxtal, pour proposer le tarif en point relais ;
-- l'adresse du script Umami et l'identifiant du site, pour la mesure
-  d'audience sans cookie.
-
-Et hors de l'administration :
-
-- compléter les pages légales : en production, l'administration garde en
+- dans Admin → Réglages : les clés Stripe, la clé Resend et l'expéditeur des
+  e-mails, le destinataire des alertes de commande et celui du formulaire de
+  contact (la page « Contact » se désigne ensuite), les clés Boxtal pour le
+  tarif en point relais, l'adresse du script Umami et l'identifiant du site ;
+- les pages légales à compléter : en production, l'administration garde en
   brouillon une page qui porte encore un `[À COMPLÉTER]`, et la case
   d'acceptation des conditions générales de vente n'apparaît à la commande
   qu'une fois celles-ci publiées ;
-- remplacer les contenus d'exemple par ceux de la cliente ;
-- faire correspondre le régime de TVA de `client/client.yaml` et de
-  `src/store.config.ts` à celui de la cliente (`npm run config:validate`) ;
-- passer la commande réelle en point relais prévue par la campagne du socle
+- les contenus d'exemple à remplacer par ceux de la cliente ;
+- la TVA : la cliente y est assujettie, au taux de 20 % que porte le
+  manifeste. Reste la validation écrite de son expert-comptable, que
+  `commerce.invoiceStrategy` enregistre : tant qu'il vaut
+  `pending-validation`, la boutique ne vend pas ;
+- la commande réelle en point relais prévue par la campagne du socle
   (`docs/certification/points-relais-commandes.md`, partie B) ;
-- basculer le domaine de la page d'attente vers la boutique. Son ancienne
-  adresse `/mentions-legales/` est déjà redirigée vers la page « Mentions
-  légales » (`public/_redirects`) : garder à cette page son adresse
-  `/pages/mentions-legales`.
+- le domaine. Tant que la cliente saisit ses contenus, la page d'attente
+  reste sur `maggys-creation.fr` : la boutique ne peut pas y répondre avant
+  l'ouverture. Et sur le compte mutualisé elle arrive par un CNAME (ADR 0019),
+  ce qu'un domaine nu n'accepte pas dans une zone DNS classique comme celle
+  d'OVH : à l'ouverture, soit elle répond sur `www.maggys-creation.fr` et le
+  domaine nu y redirige, soit la zone DNS passe chez un fournisseur qui
+  aplatit le CNAME à la racine. `cloudflare.productionDomain` suit ce choix.
+  L'ancienne adresse `/mentions-legales/` de la page d'attente est déjà
+  redirigée vers la page « Mentions légales » (`public/_redirects`) : garder
+  à cette page son adresse `/pages/mentions-legales`.
