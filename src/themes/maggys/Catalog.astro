@@ -1,87 +1,363 @@
 ---
 import type { CatalogPageModel } from '../../features/storefront/models';
 import ProductCard from './ProductCard.astro';
+import StoreImage from '../../features/storefront/controls/StoreImage.astro';
 import CatalogSort from '../../features/storefront/controls/CatalogSort.astro';
 import CatalogPagination from '../../features/storefront/controls/CatalogPagination.astro';
 import { t } from '../../features/i18n';
+import Icone from './Icone.astro';
+import { lire } from './lire';
+import { ligneMatieres } from './etiquettes';
+import { teinte } from './pierres';
+import { NOTRE_HISTOIRE, TOUS_LES_BIJOUX, forme } from './liens';
 
 /**
- * Atelier — le tarif affiché au mur.
+ * Maggy’s Creation : l'accueil et la liste des bijoux.
  *
- * Le titre et la barre d'outils tiennent sur une seule bande fermée par le
- * filet : les catégories à gauche, le tri poussé à droite, sur la même ligne
- * dès qu'il y a la place. Le thème par défaut empile ces trois blocs ; les
- * mettre sur un rang donne à la page une entrée nette et rend la grille
- * immédiatement visible sans avoir à faire défiler.
+ * Un seul modèle sert les deux adresses, et `model.route` dit laquelle :
  *
- * Trois colonnes de portraits sur grand écran, deux ailleurs. Pas de tuiles
- * asymétriques : l'irrégularité est le sujet de `studio`, pas d'un tarif, où
- * l'alignement des prix d'une ligne sur l'autre est justement ce qui se lit.
+ *   `home`      l'accueil du design system, bande après bande : l'ouverture et
+ *               son plateau posé, les familles en formes organiques, les
+ *               nouveautés sur le lin, les matières, l'histoire sur la sauge,
+ *               Instagram. `home.ts` le déclare au socle.
+ *   `products`  la liste : le titre, les familles en pilules, le tri, la
+ *               grille, la pagination.
  *
- * <CatalogSort> et <CatalogPagination> sont restylés par `class` uniquement.
- * Leurs `href` portent la sémantique de requête dont dépendent l'URL canonique
- * et le cache du catalogue, et leurs points de repère sont ce qui rend une
- * série paginée lisible à un robot d'indexation.
+ * Ce qui vient de la boutique : les familles sont les catégories de premier
+ * niveau, avec leur photo ; les nouveautés sont les huit bijoux les plus
+ * récents ; le point d'intérêt du plateau montre le produit mis en avant
+ * (Admin → Réglages). Les textes sont ceux d'Admin → Textes du thème. Les
+ * photos de décor (les deux plateaux détourés, l'arche de l'histoire, les
+ * cinq carrés d'Instagram) sont des fichiers du thème, sous public/maggys/.
+ *
+ * <CatalogSort> et <CatalogPagination> sont habillés par leur classe seule :
+ * leurs adresses portent ce dont dépendent l'adresse canonique et le cache.
  */
 interface Props {
   model: CatalogPageModel;
 }
 
 const { model } = Astro.props;
+const accueil = model.route === 'home';
+const texte = lire(model.texts);
+
+const vedette = model.featured;
+const teintes = vedette ? vedette.variants.map((variante) => ({ nom: variante.label, couleur: teinte(variante.label) })) : [];
+const pierres = teintes.length > 0 && teintes.every((pierre) => pierre.couleur) ? teintes : [];
+
+const nouveautes = model.products.slice(0, 8);
+const matieres = [1, 2, 3, 4].map((rang) => ({
+  nom: texte.texte(`matieres.${rang}.nom`),
+  texte: texte.texte(`matieres.${rang}.texte`),
+}));
+const instagram = texte.adresse('instagram.adresse');
+const photosInstagram = [
+  'Boucle d’oreille fleur portée, couleur écaille',
+  'Bracelets de perles multicolores portés en accumulation',
+  'Créoles cœur tenues à la main dans un jardin',
+  'Joncs caramel, noir et bordeaux portés au poignet',
+  'Bracelets crème et dorés portés au poignet',
+];
 ---
 
-<header class="pt-6">
-  <p class="text-[11px] uppercase tracking-[0.28em] text-brand">{model.eyebrow}</p>
-  <h1 class="mt-3 font-serif text-[clamp(2.5rem,5.5vw,4rem)] leading-[1.02] tracking-[-0.025em]">
-    {model.heading}
-  </h1>
-</header>
+{
+  accueil ? (
+    <div class="vitrine">
+      <section class="hero" aria-labelledby="titre-accueil">
+        <div class="hero__grid">
+          <div class="hero__text">
+            <h1 class="t-hero" id="titre-accueil">
+              {texte.texte('accueil.titre')}
+            </h1>
+            <p class="hero__lead">{texte.texte('accueil.accroche')}</p>
+            <div class="hero__actions">
+              <a class="button" href={TOUS_LES_BIJOUX}>
+                {texte.texte('accueil.bouton')}
+                <Icone name="arrow" class="icon--arrow" />
+              </a>
+              <a class="arrow-link" href={NOTRE_HISTOIRE}>
+                {texte.texte('accueil.lien')}
+                <Icone name="arrow" class="icon--arrow" />
+              </a>
+            </div>
+          </div>
+          <figure class="hero__stage">
+            <div class="posed-tray" data-derive>
+              <img
+                src="/maggys/plateau-trefles.webp"
+                width="973"
+                height="1600"
+                alt="Cinq colliers trèfle en pierres naturelles, chaînes en acier doré"
+                fetchpriority="high"
+                decoding="async"
+              />
+              {vedette && (
+                <Fragment>
+                  <button
+                    class="hotspot"
+                    type="button"
+                    style="--x:40%;--y:69%"
+                    aria-expanded="false"
+                    aria-controls="carte-vedette"
+                  >
+                    <Icone name="star" class="icon--star" />
+                    <span class="visually-hidden">Voir {vedette.name}</span>
+                  </button>
+                  <div class="hotspot-card" id="carte-vedette" style="--x:40%;--y:69%">
+                    <p class="hotspot-card__title">{vedette.name}</p>
+                    {ligneMatieres(vedette.tags) && (
+                      <p class="hotspot-card__text">{ligneMatieres(vedette.tags)}</p>
+                    )}
+                    {pierres.length > 0 && (
+                      <ul class="stone-dots" aria-label={vedette.variantLabel ?? t('product.option')}>
+                        {pierres.map((pierre) => (
+                          <li style={`--c:${pierre.couleur}`}>
+                            <span class="visually-hidden">{pierre.nom}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <div class="hotspot-card__foot">
+                      <span class="price">
+                        {vedette.priceVaries && t('product.priceFrom')}
+                        {vedette.formattedPrice}
+                      </span>
+                      <a href={vedette.href}>Voir le bijou</a>
+                    </div>
+                  </div>
+                </Fragment>
+              )}
+            </div>
+          </figure>
+        </div>
+      </section>
 
-<div class="atelier-rule mt-8 flex flex-wrap items-baseline gap-x-8 gap-y-4 pb-4">
-  {
-    model.categories.length > 0 && (
-      <nav
-        aria-label={t('catalog.categories.label')}
-        class="flex min-w-0 flex-wrap gap-x-6 gap-y-2 text-[11px] uppercase tracking-[0.18em] text-muted"
-      >
-        {model.categories.map((category) => (
-          <a href={category.href} class="border-b border-transparent pb-0.5 hover:border-brand hover:text-brand">
-            {category.text}
-          </a>
-        ))}
-      </nav>
-    )
+      {model.categories.length > 0 && (
+        <section class="section" id="familles" aria-labelledby="titre-familles">
+          <div class="section__inner">
+            <div class="section-head">
+              <h2 id="titre-familles">{texte.texte('creations.titre')}</h2>
+              <p>{texte.texte('creations.note')}</p>
+            </div>
+            <ul class="family-list">
+              {model.categories.map((famille, rang) => (
+                <li>
+                  <a class={`family-card shape-${forme(famille.href, rang)}`} href={famille.href}>
+                    <div class="family-card__shape">
+                      {famille.image ? (
+                        <StoreImage image={{ ...famille.image, alt: '' }} fade />
+                      ) : (
+                        <span class="family-card__blank" />
+                      )}
+                    </div>
+                    <span class="family-card__name">
+                      {famille.text}
+                      <Icone name="arrow" class="icon--arrow" />
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <section class="section section--raised" id="nouveautes" aria-labelledby="titre-nouveautes">
+        <div class="section__inner">
+          <div class="section-head">
+            <h2 id="titre-nouveautes">{texte.texte('nouveautes.titre')}</h2>
+            {nouveautes.length > 0 && (
+              <a class="arrow-link" href={TOUS_LES_BIJOUX}>
+                {texte.texte('nouveautes.lien')}
+                <Icone name="arrow" class="icon--arrow" />
+              </a>
+            )}
+          </div>
+          {nouveautes.length === 0 ? (
+            <p role="status" class="t-lead">
+              {t('catalog.empty.default')}
+            </p>
+          ) : (
+            /* Les noms restent des titres de niveau 2, comme dans la liste :
+               la signature du design que relève le socle les cherche là. */
+            <ul class="product-grid">
+              {nouveautes.map((card, rang) => (
+                <ProductCard card={card} index={rang} />
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      <section class="section materials" aria-labelledby="titre-matieres">
+        <div class="section__inner materials__grid">
+          <figure class="posed-object">
+            <img
+              src="/maggys/plateau-eventails.webp"
+              width="1040"
+              height="1256"
+              alt="Boucles d’oreilles éventail en argile polymère moutarde, vert et argent"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption class="object-label">
+              <strong>{texte.texte('matieres.etiquette.nom')}</strong>
+              {texte.texte('matieres.etiquette.texte')}
+            </figcaption>
+          </figure>
+          <div>
+            <h2 id="titre-matieres">{texte.texte('matieres.titre')}</h2>
+            <dl class="definition-list">
+              {matieres.map((matiere) => (
+                <div class="definition-list__item">
+                  <dt>{matiere.nom}</dt>
+                  <dd>{matiere.texte}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--accent story" id="histoire" aria-labelledby="titre-histoire">
+        <div class="section__inner story__grid">
+          <div>
+            <h2 id="titre-histoire">{texte.texte('histoire.titre')}</h2>
+            <p class="story__lead">{texte.texte('histoire.accroche')}</p>
+            <p class="story__text">{texte.texte('histoire.texte')}</p>
+            <a class="arrow-link" href={NOTRE_HISTOIRE}>
+              {texte.texte('histoire.lien')}
+              <Icone name="arrow" class="icon--arrow" />
+            </a>
+          </div>
+          <figure class="arch-photo">
+            <img
+              src="/maggys/histoire.webp"
+              width="1200"
+              height="1600"
+              alt="Présentoir de boucles d’oreilles en argile polymère au soleil couchant, dans un jardin aveyronnais"
+              loading="lazy"
+              decoding="async"
+            />
+            <img
+              class="seal"
+              src="/maggys/logo-rond.webp"
+              width="320"
+              height="320"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="titre-instagram">
+        <div class="section__inner">
+          <div class="section-head">
+            <h2 id="titre-instagram">{texte.texte('instagram.titre')}</h2>
+            <a class="arrow-link" href={instagram} rel="noopener">
+              {texte.texte('instagram.compte')}
+              <Icone name="arrow" class="icon--arrow" />
+            </a>
+          </div>
+          <div class="insta-grid">
+            {photosInstagram.map((description, rang) => (
+              <a href={instagram} rel="noopener">
+                <img
+                  src={`/maggys/instagram-${rang + 1}.webp`}
+                  width="640"
+                  height="640"
+                  alt={description}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  ) : (
+    <div class="vitrine">
+      <section class="section section--tight" aria-labelledby="titre-liste">
+        <div class="section__inner">
+          <header class="page-head">
+            <h1 id="titre-liste">{model.heading}</h1>
+          </header>
+          <div class="results-bar">
+            {model.categories.length > 0 && (
+              <nav class="familles" aria-label={t('catalog.categories.label')}>
+                {model.categories.map((famille) => (
+                  <a href={famille.href}>{famille.text}</a>
+                ))}
+              </nav>
+            )}
+            <CatalogSort model={model.sort} class="tri" />
+          </div>
+          {
+            /* role="status" est le contrat : une liste vide s'annonce aux
+               technologies d'assistance au lieu de laisser une grille blanche. */
+            model.products.length === 0 && (
+              <p role="status" class="t-lead">
+                {t('catalog.empty.default')}
+              </p>
+            )
+          }
+          {model.products.length > 0 && (
+            <ul class="product-grid">
+              {model.products.map((card, rang) => (
+                <ProductCard card={card} index={rang} />
+              ))}
+            </ul>
+          )}
+          <CatalogPagination model={model.pagination} class="pagination" />
+        </div>
+      </section>
+    </div>
+  )
+}
+
+<script>
+  // @ts-nocheck -- script client en JS simple, comme ceux du socle
+  // Amélioration progressive, pour l'accueil seul (la liste n'a ni point
+  // d'intérêt ni plateau) : sans ce script, la carte du point d'intérêt
+  // s'ouvre déjà au survol et au focus (components.css).
+  const points = [...document.querySelectorAll('.hotspot')];
+  const replier = () => points.forEach((point) => point.setAttribute('aria-expanded', 'false'));
+  for (const point of points) {
+    point.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const ouvert = point.getAttribute('aria-expanded') === 'true';
+      replier();
+      point.setAttribute('aria-expanded', String(!ouvert));
+    });
   }
-  <CatalogSort
-    model={model.sort}
-    class="ml-auto flex flex-wrap items-baseline gap-x-5 gap-y-2 text-[11px] uppercase tracking-[0.18em] text-muted"
-  />
-</div>
+  if (points.length > 0) {
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest?.('.hotspot-card')) replier();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') replier();
+    });
+  }
 
-{
-  /* role="status" est le contrat, pas la formulation : un catalogue vide doit
-     s'annoncer aux technologies d'assistance au lieu d'afficher une grille
-     blanche. La formulation est celle du cœur — le catalogue de messages lui
-     appartient, et un thème de boutique n'a pas à y ajouter une clé à son nom
-     pour se dire vide. */
-  model.products.length === 0 && (
-    <p role="status" class="py-24 text-center font-serif text-2xl text-muted">
-      {t('catalog.empty.default')}
-    </p>
-  )
-}
-
-{
-  model.products.length > 0 && (
-    <ul class="grid grid-cols-2 gap-x-5 gap-y-12 py-12 sm:gap-x-8 sm:gap-y-14 lg:grid-cols-3">
-      {model.products.map((card, i) => (
-        <ProductCard card={card} index={i} />
-      ))}
-    </ul>
-  )
-}
-
-<CatalogPagination
-  model={model.pagination}
-  class="flex items-center justify-center gap-4 border-t border-line py-10 text-[11px] uppercase tracking-[0.18em] text-muted"
-/>
+  // Le plateau dérive de quelques degrés pendant que l'ouverture défile.
+  const plateau = document.querySelector('[data-derive]');
+  if (plateau && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let enCours = false;
+    addEventListener(
+      'scroll',
+      () => {
+        if (enCours) return;
+        enCours = true;
+        requestAnimationFrame(() => {
+          const avance = Math.min(scrollY / innerHeight, 1);
+          plateau.style.transform = `translateY(${avance * 40}px) rotate(${avance * 4}deg)`;
+          enCours = false;
+        });
+      },
+      { passive: true },
+    );
+  }
+</script>

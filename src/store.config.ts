@@ -14,4 +14,14 @@ import type { DeepPartial, SiteConfig } from './config';
  *
  * Operational switches and integrations belong in Admin → Settings.
  */
-export const storeOverrides: DeepPartial<SiteConfig> = {};
+export const storeOverrides: DeepPartial<SiteConfig> = {
+  // Livraison en point relais : la grille d'Admin → Livraison propose des tarifs
+  // en relais, et la commande fait choisir un point. Un tarif en relais n'est
+  // proposé à l'acheteur qu'une fois les clés Boxtal saisies dans Réglages.
+  features: { relayPoints: true },
+
+  // La cliente importe ses photos elle-même, souvent depuis son téléphone :
+  // chaque image est réduite et convertie en WebP à l'import. Admin → Réglages
+  // → Général garde la main sur ce choix, environnement par environnement.
+  images: { optimizeOnUpload: true },
+};

@@ -1,135 +1,317 @@
 /*
- * ── Atelier — l'établi : linge, terre cuite, réglures ─────────────────────
+ * ── Maggy’s Creation · le design system de la boutique ─────────────────────
  *
- * La boutique vend des objets faits à la main — grès, hêtre, lin, savon. Le
- * socle propose déjà trois réponses : le papier chaud et éditorial du thème
- * `default`, le mur sombre de `studio`, la densité de fiche technique de
- * `market`. Celle-ci en prend une quatrième : la liste de prix d'un atelier.
+ * Porté depuis le design system de la proposition retenue (client/docs/) :
+ * la suédine pour fond, le lin pour les surfaces posées dessus, le noyer pour
+ * le texte et l'action, la sauge pour la bande de l'histoire et la frise du
+ * pied de page, l'or pour l'étoile seule.
  *
- * L'identité n'est donc pas d'abord une palette, c'est une RÉGLURE. Chaque
- * produit s'inscrit sur un filet, le nom à gauche et le prix à droite sur la
- * même ligne de base, comme sur un tarif affiché au mur. La couleur ne fait
- * que réchauffer ce squelette : lin pour le papier, terre d'ombre pour l'encre,
- * terre cuite pour tout ce qui se clique.
+ * Quatre feuilles, dans cet ordre :
+ *   styles/base.css        le document (couche `base`, après le Preflight)
+ *   styles/components.css  les composants du design system, tels quels
+ *                          (couche `components`, sous les utilitaires)
+ *   styles/boutique.css    la rencontre avec le socle : conteneur de page,
+ *                          bandes pleine largeur, contrôles et pages du socle
+ *                          (hors couche, pour passer devant leurs utilitaires)
+ *   ce fichier             les fontes, la surface sémantique que le socle lit
+ *                          (`@theme`) et les jetons du design system
  *
- * Aucune police distante. Les deux piles sont des faces système, parce qu'une
- * boutique servie depuis un Worker n'a rien à gagner à faire attendre son
- * premier rendu derrière un fichier de fonte.
+ * Deux familles, auto-hébergées sous public/fonts/ (licence SIL OFL, aucune
+ * requête vers un tiers) : Young Serif pour les titres, en une seule graisse,
+ * et Jost pour le texte.
+ */
+
+@import './styles/base.css' layer(base);
+@import './styles/components.css' layer(components);
+@import './styles/boutique.css';
+
+@font-face {
+  font-family: 'Young Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/young-serif-400.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Jost';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('/fonts/jost-300-700.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F,
+    U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * La surface sémantique du socle : ce que lisent ses pages (panier, commande,
+ * recherche, 404) et ses contrôles par leurs utilitaires. Des valeurs écrites
+ * en clair, pas des renvois : chaque rôle se lit ici.
  */
 @theme {
-  /* Terre cuite. 6,76:1 sur le papier et 6,14:1 sur les panneaux : le lien de
-     texte passe AA aux deux endroits où il se pose, ce qu'un orange plus vif
-     n'aurait pas fait. */
-  --color-brand: #8a3f1e;
-  /* Le survol FONCE au lieu d'éclaircir. Sur une page claire, éclaircir un
-     lien c'est le faire reculer au moment où on le vise. */
-  --color-brand-hover: #6f3218;
+  /* Le bouton plein : noyer foncé, libellé lin (13,0:1). Au survol, noyer
+     (7,3:1 sous le lin). */
+  --color-brand: #3b2416;
+  --color-brand-hover: #6a4129;
+  --color-on-brand: #f3ede3;
 
-  /* Terre d'ombre plutôt que noir : 14,87:1 sur le lin, donc largement au-delà
-     d'AAA, sans la dureté d'un #000 sur un fond chaud. */
-  --color-ink: #251e17;
+  /* L'encre : 12,6:1 sur la suédine. */
+  --color-ink: #2a1d14;
 
-  /* Les liens de prose portent la même terre cuite que les actions. Un second
-     accent (le bleu du thème par défaut) rendrait la page bavarde là où elle
-     doit se lire comme un imprimé à une seule encre. */
-  --color-accent: #8a3f1e;
+  /* Liens survolés, page en cours, tri actif : le noyer foncé, un cran sous le
+     texte secondaire qu'il remplace au survol (10,9:1 sur la suédine). */
+  --color-accent: #3b2416;
 
-  /* Lin. Le papier du thème par défaut est chaud lui aussi, mais neutre ; ici
-     il tire franchement vers le jaune, ce qui est la couleur d'un établi. */
-  --color-paper: #f7f3ec;
-  /* Le filet, et donc l'essentiel du dessin. Volontairement un cran plus
-     marqué que le cheveu du thème par défaut : ici il porte la composition au
-     lieu de séparer deux blocs. */
-  --color-line: #d8cdb9;
+  /* La suédine, fond de la boutique, et son filet : le noyer à 22 %, aplati
+     sur la suédine pour rester une couleur pleine. */
+  --color-paper: #e8ddcb;
+  --color-line: #cdbca8;
 
-  /* Sur un papier clair, un panneau surélevé descend. */
-  --color-surface: #efe8dc;
+  /* Le lin : champs, panneaux, bande des nouveautés. */
+  --color-surface: #f3ede3;
 
-  /* Deux niveaux, tous deux au-dessus de 4,5:1 sur `surface`, la plus claire
-     des deux surfaces qu'ils rencontrent — 6,41:1 et 4,97:1. */
-  --color-muted: #5c5045;
-  --color-faint: #6e6055;
+  /* Le texte secondaire est au noyer (6,6:1 sur la suédine, 7,6:1 sur le lin).
+     Le design system ne descend jamais plus clair pour du texte : `faint`
+     reprend la même valeur. */
+  --color-muted: #6a4129;
+  --color-faint: #6a4129;
 
-  /* Lin sur terre cuite, 6,76:1. Le blanc pur y passerait aussi, mais il
-     jurerait : rien d'autre sur cette page n'est blanc. */
-  --color-on-brand: #f7f3ec;
+  --font-sans: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Young Serif', Georgia, 'Times New Roman', serif;
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
-    Helvetica, Arial, sans-serif;
-  /* Une old style à empattements francs. Chaque secours est une face système :
-     rien ici n'exige une fonte distante pour s'afficher. */
-  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua',
-    Georgia, 'Times New Roman', serif;
+  /* Champs et petits blocs : 14 px. Panneaux : 20 px. Les boutons sont des
+     pilules, posées par boutique.css. */
+  --radius-md: 14px;
+  --radius-lg: 20px;
 
-  /* Presque droit. Un objet tourné ou raboté a une arête, pas un rayon de 8px ;
-     2px suffisent à ce qu'un champ de saisie ne paraisse pas cassé. */
-  --radius-md: 2px;
-  --radius-lg: 3px;
+  /* Les deux petits corps des pages du socle prennent ceux du design system
+     (14,4 et 13,1 px au lieu de 14 et 12), et ses libellés en capitales leur
+     espacement. */
+  --text-sm: 0.9rem;
+  --text-sm--line-height: 1.5;
+  --text-xs: 0.82rem;
+  --text-xs--line-height: 1.45;
+  --tracking-widest: 0.15em;
+
+  /* Les pages du socle signalent leurs états avec trois teintes fixes (rouge,
+     ambre, vert). Elles prennent ici celles de la palette : la brique pour une
+     erreur, l'or et le noyer pour un avertissement, la sauge pour un succès.
+     Chaque texte garde au moins 4,5:1 sur son fond (brique 5,5:1 sur son
+     lavis, noyer 6,4:1 sur le lavis d'or, sauge foncée 4,7:1 sur le sien). */
+  --color-red-50: #ecded4;
+  --color-red-200: #d5aca0;
+  --color-red-600: #9c3324;
+  --color-red-700: #9c3324;
+  --color-amber-50: #e9dbbf;
+  --color-amber-100: #e9dbbf;
+  --color-amber-200: #d7bb81;
+  --color-amber-300: #d7bb81;
+  --color-amber-400: #c4993f;
+  --color-amber-700: #6a4129;
+  --color-amber-800: #3b2416;
+  --color-amber-900: #3b2416;
+  --color-green-50: #d7d9c7;
+  --color-green-700: #4f6143;
 }
 
 /*
- * Conteneur de page. Plus large que la colonne éditoriale du thème par défaut,
- * parce que la grille tient sur trois colonnes de vignettes en portrait ; plus
- * étroit que le mur de `studio`, parce qu'un tarif se lit d'un coup d'œil.
- *
- * La gouttière est celle que l'en-tête et le pied de page écrivent en dur
- * (`px-6`). Les deux valeurs DOIVENT rester égales : le filet de l'en-tête et
- * le filet d'une vignette sont censés tomber sur la même verticale, et un écart
- * d'un demi-rem entre les deux se voit immédiatement. 1,5rem plutôt que 2rem
- * parce qu'à 390 px de large, deux colonnes de vignettes ne survivent pas à
- * 64 px de marges.
+ * Les jetons du design system (design-system/css/tokens.css), sous leurs noms
+ * d'origine. Seul `--page-max` a changé de nom : le socle s'en sert pour la
+ * largeur de <main>, gouttières comprises ; la largeur du contenu s'appelle
+ * ici `--content-max`.
  */
 :root {
-  --page-max: 78rem;
-  --page-pad-x: 1.5rem;
-  --page-pad-y: 2.5rem;
+  /* ---------- Palette ---------- */
+  --color-suede: #e8ddcb; /* fond de page */
+  --color-suede-shade: #ddcfb7; /* puits d'image, scène de la galerie */
+  --color-linen: #f3ede3; /* surfaces relevées, champs, panneaux */
+  --color-walnut: #6a4129; /* texte secondaire, survol des actions sombres */
+  --color-walnut-deep: #3b2416; /* action principale, pied de page */
+  --color-sage: #94a986; /* bande de l'histoire, frise, compteur du panier */
+  --color-sage-deep: #4f6143; /* succès, en stock */
+  --color-sage-ink: #233021; /* texte posé sur la sauge */
+  --color-gold: #c4993f; /* l'étoile, décor seulement */
+  --color-bark: #8b6a4f; /* contour des champs (3,66:1 sur la suédine) */
+  --color-brick: #9c3324; /* erreurs seulement (5,37:1 sur la suédine) */
+  --color-footer-muted: #b8a88f; /* petit texte sur le noyer foncé (6,23:1) */
+
+  /* ---------- Couleur sémantique ---------- */
+  --surface-page: var(--color-suede);
+  --surface-raised: var(--color-linen);
+  --surface-sunken: var(--color-suede-shade);
+  --surface-dark: var(--color-walnut-deep);
+  --surface-accent: var(--color-sage);
+
+  --text: var(--color-ink);
+  --text-muted: var(--color-walnut);
+  --text-on-dark: var(--color-suede);
+  --text-on-dark-strong: var(--color-linen);
+  --text-on-dark-muted: var(--color-footer-muted);
+  --text-on-accent: var(--color-sage-ink);
+
+  --action: var(--color-walnut-deep);
+  --action-hover: var(--color-walnut);
+  --action-text: var(--color-linen);
+
+  --line: rgb(106 65 41 / 0.22);
+  --line-soft: rgb(106 65 41 / 0.14);
+  --line-on-dark: rgb(232 221 203 / 0.16);
+  --line-field: var(--color-bark);
+  --hover-wash: rgb(106 65 41 / 0.08);
+
+  --focus: var(--color-walnut);
+  --danger: var(--color-brick);
+  --danger-wash: rgb(156 51 36 / 0.08);
+  --success: var(--color-sage-deep);
+  --success-wash: rgb(148 169 134 / 0.22);
+  --decor: var(--color-gold);
+  --selection: var(--color-sage);
+
+  /* ---------- Typographie ---------- */
+  --font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
+  --font-text: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+
+  --text-hero: clamp(3rem, 5.5vw, 5.4rem); /* 48 → 86 px, titre de l'accueil */
+  --text-page-title: clamp(2.6rem, 4.6vw, 4rem); /* 42 → 64 px, titre de page */
+  --text-product-title: clamp(2.4rem, 3.6vw, 3.4rem); /* 38 → 54 px, titre de fiche */
+  --text-section: clamp(2rem, 3.4vw, 3rem); /* 32 → 48 px, titre de section */
+  --text-lead-display: clamp(1.4rem, 2.2vw, 1.9rem); /* 22 → 30 px, accroche de l'histoire */
+  --text-title-l: 1.6rem; /* titres de panneau, noms de famille */
+  --text-title-m: 1.35rem; /* noms de produit, termes de liste */
+  --text-title-s: 1.15rem; /* titres du pied de page, volets, cartes */
+  --text-lead: 1.15rem; /* chapeaux, en Jost */
+  --text-price: 1.35rem; /* prix de la fiche */
+  --text-body: 1.0625rem; /* 17 px */
+  --text-body-mobile: 1rem; /* 16 px sous 760 px */
+  --text-input: 1rem; /* 16 px dans les champs : pas de zoom sur téléphone */
+  --text-small: 0.9rem;
+  --text-xsmall: 0.82rem;
+  --text-label: 0.8rem; /* libellés en capitales, boutons */
+
+  --leading-display: 1;
+  --leading-heading: 1.08;
+  --leading-title: 1.2;
+  --leading-lead: 1.32;
+  --leading-body: 1.6;
+
+  --tracking-display: -0.02em;
+  --tracking-heading: -0.01em;
+  --tracking-label: 0.15em;
+  --tracking-badge: 0.04em;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-strong: 600;
+
+  --measure: 34rem;
+
+  /* ---------- Espacements (nommés par leur valeur en pixels) ---------- */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+  --space-72: 72px;
+  --space-96: 96px;
+
+  --space-section: clamp(80px, 10vw, 136px); /* rythme vertical entre les bandes */
+  --space-section-head: clamp(36px, 4vw, 56px); /* titre de section → contenu */
+  --space-grid-x: clamp(16px, 2vw, 28px); /* gouttière de la grille de produits */
+  --space-grid-y: 48px; /* entre deux rangées de produits */
+  --space-split: clamp(40px, 6vw, 96px); /* entre les deux moitiés d'une bande */
+
+  /* ---------- Mise en page ---------- */
+  --content-max: 1320px;
+  --gutter: clamp(20px, 4vw, 56px);
+  --page: min(var(--content-max), 100% - 2 * var(--gutter));
+  --header-height: 104px;
+  --sticky-top: calc(var(--header-height) + 26px);
+  /* Points de rupture (une requête média ne lit pas de jeton) : 1100 px pour
+     la tablette, 760 px pour le téléphone. */
+
+  /* ---------- Formes ---------- */
+  --radius-xs: 6px;
+  --radius-s: 14px;
+  --radius-m: 20px;
+  --radius-l: 28px;
+  --radius-pill: 999px;
+  --radius-arch: 200px 200px 20px 20px;
+
+  --tilt-object: -9deg; /* plateau posé dans l'ouverture */
+  --tilt-object-alt: 7deg; /* plateau posé à côté d'un texte */
+  --tilt-seal: -12deg; /* le logo rond, en tampon */
+
+  /* Une forme organique par famille de bijoux. */
+  --shape-drop: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 125" preserveAspectRatio="none"><path d="M53 1.5C70 2.5 85 29 92 59c7 31-4 63-42 64.5C13 125 1 96 7.5 62 14 28 34 0.5 53 1.5Z"/></svg>');
+  --shape-pebble: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 125" preserveAspectRatio="none"><path d="M33 3C55-1 84 4 94 25c9 19 6 57-4 78-9 19-34 23-56 20C12 120 2 101 2 73 2 43 9 7 33 3Z"/></svg>');
+  --shape-egg: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 125" preserveAspectRatio="none"><path d="M48 2C72 1 92 30 96 64c4 33-14 58-47 59C17 124-1 101 3 68 7 33 24 3 48 2Z"/></svg>');
+  --shape-marquise: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 125" preserveAspectRatio="none"><path d="M51 1C78 2 97 28 97 61c0 35-18 63-47 63C21 124 3 97 3 62 3 27 23 0 51 1Z"/></svg>');
+
+  /* ---------- Profondeur ---------- */
+  /* Les objets (plateaux détourés, photos en forme) portent une ombre réelle ;
+     l'interface reste à plat. */
+  --shadow-object: drop-shadow(0 34px 38px rgb(59 36 22 / 0.26)) drop-shadow(0 8px 10px rgb(59 36 22 / 0.18));
+  --shadow-shape: drop-shadow(0 20px 22px rgb(59 36 22 / 0.2)) drop-shadow(0 4px 6px rgb(59 36 22 / 0.12));
+  --shadow-float: 0 18px 40px rgb(42 29 20 / 0.22);
+  --shadow-label: 0 12px 26px rgb(42 29 20 / 0.18);
+  --shadow-pin: 0 6px 14px rgb(42 29 20 / 0.28);
+  --shadow-seal: 0 16px 30px rgb(35 48 33 / 0.3);
+
+  /* ---------- Mouvement ---------- */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 0.2s;
+  --duration-base: 0.35s;
+  --duration-slow: 0.8s;
+  --duration-settle: 1.4s;
+
+  /* ---------- Plans ---------- */
+  --layer-raised: 2;
+  --layer-header: 20;
+  --layer-toast: 40;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-height: 76px;
+    --sticky-top: calc(var(--header-height) + 16px);
+    --space-grid-x: 14px;
+    --space-grid-y: 36px;
+  }
 }
 
 /*
- * Échelle de prose des pages de contenu. Une boutique d'atelier écrit des
- * lettres — l'histoire de la maison, l'entretien d'un objet, les CGV — donc la
- * justification est courte et l'interligne ouvert. Hors de @theme : le cœur les
- * consomme directement et elles ne définissent aucune famille d'utilitaires.
+ * Conteneur de page du socle. <main> prend la largeur du contenu du design
+ * system (1 320 px) plus ses deux gouttières : l'en-tête, le pied de page et
+ * toutes les pages tombent sur la même verticale. Les bandes pleine largeur
+ * peignent leur fond au-delà (boutique.css).
  */
 :root {
-  --prose-measure: 36rem;
-  --prose-leading: 1.8;
-  --prose-h1-size: 2.75rem;
-  --prose-h1-tracking: -0.02em;
-  --prose-h2-size: 1.625rem;
-  --prose-h2-tracking: -0.012em;
-  --prose-h3-size: 1.15rem;
+  --page-max: calc(var(--content-max) + 2 * var(--gutter));
+  --page-pad-x: var(--gutter);
+  --page-pad-y: clamp(32px, 4vw, 56px);
 }
 
-@layer base {
-  /*
-   * Le filet de l'atelier, en une seule déclaration réutilisable.
-   *
-   * Deux traits : un plein d'un pixel, puis un cheveu à trois pixels sous lui.
-   * C'est le geste de l'imprimeur pour marquer un titre, et c'est ce qui
-   * distingue cette page d'une suite de blocs séparés par des bordures.
-   */
-  .atelier-rule {
-    border-bottom: 1px solid var(--color-line);
-    box-shadow: 0 3px 0 -2px var(--color-line);
-  }
-
-  /* La prose reprend l'encre de la page plutôt que le gris du cœur : sur un
-     fond aussi chaud, un gris neutre paraît délavé. */
-  .markdown-content {
-    color: #3b3128;
-  }
-  .markdown-content h1,
-  .markdown-content h2,
-  .markdown-content h3 {
-    color: var(--color-ink);
-  }
-
-  /* L'anneau de focus est en terre cuite et décollé de deux pixels : sur une
-     page beige, un anneau à la couleur de l'encre se confond avec le texte
-     qu'il entoure. */
-  :where(a, button, input, select, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-brand);
-    outline-offset: 2px;
-  }
+/*
+ * Prose des pages de la cliente : le titre de page en Young Serif à la taille
+ * du design system, les intertitres aux tailles de titre L et S, sur 44rem.
+ */
+:root {
+  --prose-measure: 44rem;
+  --prose-leading: 1.6;
+  --prose-h1-size: var(--text-page-title);
+  --prose-h1-tracking: var(--tracking-display);
+  --prose-h2-size: var(--text-title-l);
+  --prose-h2-tracking: 0;
+  --prose-h3-size: var(--text-title-s);
 }

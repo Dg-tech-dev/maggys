@@ -1,73 +1,95 @@
 import type { ThemePageModel } from '../../features/storefront/models';
 
 /**
- * Atelier — les modèles de page (ticket #205, ADR 0031).
+ * Maggy’s Creation : les modèles de page du thème (ADR 0031 du socle).
  *
- * Deux modèles, témoins du contrat : ce que le marchand choisit dans
- * l'éditeur d'une page, à côté de « Basique », et que dessine
- * `pages/<clé>.astro`. Un modèle se déclare avec son gabarit, ou n'est pas
- * proposé (features/pageModels/active.ts).
+ * Deux modèles, que la cliente choisit dans l'éditeur d'une page à côté de
+ * « Basique », et que dessine `pages/<clé>.astro` :
  *
- *   « La marque » : une zone de texte et une zone Markdown autour du corps.
- *   « Où nous trouver » : une zone répétable, un point de vente par entrée.
+ *   « Notre histoire » : le titre, une accroche et une grande photo en arche,
+ *   puis des chapitres où le texte et la photo alternent.
+ *   « Contact » : une accroche, les coordonnées et une photo ; le formulaire du
+ *   socle vient se placer à côté.
  *
- * Les libellés et les aides s'affichent dans l'éditeur : ils parlent au
- * marchand, en français. Une page « Basique » ne change pas : elle reste
- * dessinée par `ContentPage.astro`, et la signature du thème avec elle.
+ * Les pages d'information (livraison, conditions de vente, mentions légales)
+ * restent en « Basique » : `ContentPage.astro` leur donne un sommaire.
+ *
+ * Les libellés et les aides s'affichent dans l'éditeur : ils parlent à la
+ * cliente. Une clé ne se renomme plus une fois qu'une page s'en sert.
  */
 export const pageModels = [
   {
-    key: 'marque',
-    label: 'La marque',
-    help: 'Une accroche sous le titre, l’histoire de la marque, puis ses engagements dans un encart.',
-    body: { label: 'L’histoire', help: 'Le texte de la page, sous l’accroche.' },
+    key: 'histoire',
+    label: 'Notre histoire',
+    help: 'Le titre, une accroche et une grande photo, puis des chapitres où le texte et la photo alternent.',
+    body: {
+      label: 'Texte d’ouverture',
+      help: 'Quelques lignes sous l’accroche, à côté de la grande photo.',
+    },
     zones: [
       {
         key: 'accroche',
         label: 'Accroche',
-        help: 'Une phrase, en grand sous le titre.',
+        help: 'Une ou deux phrases, en grand sous le titre.',
         format: 'text',
-        maxLength: 160,
+        maxLength: 300,
       },
       {
-        key: 'engagements',
-        label: 'Engagements',
-        help: 'Ce que la marque promet : quelques lignes ou une liste, dans un encart après l’histoire.',
+        key: 'photo',
+        label: 'Grande photo',
+        help: 'Une seule photo, plus haute que large. Le bouton « Image » la place ; sa description est lue à la place de la photo par les lecteurs d’écran.',
         format: 'markdown',
-        maxLength: 2000,
+        maxLength: 500,
+      },
+      {
+        key: 'chapitres',
+        label: 'Chapitres',
+        help: 'Un chapitre par entrée. La photo passe d’un côté à l’autre d’un chapitre au suivant.',
+        itemLabel: 'Chapitre',
+        maxItems: 6,
+        fields: [
+          { key: 'titre', label: 'Titre', format: 'text', maxLength: 80 },
+          { key: 'texte', label: 'Texte', format: 'markdown', maxLength: 3000 },
+          {
+            key: 'photo',
+            label: 'Photo',
+            help: 'Une seule photo, plus haute que large.',
+            format: 'markdown',
+            maxLength: 500,
+          },
+        ],
       },
     ],
   },
   {
-    key: 'points-de-vente',
-    label: 'Où nous trouver',
-    help: 'Une introduction, puis vos points de vente, chacun avec son adresse, ses horaires et sa carte.',
-    body: { label: 'Introduction' },
+    key: 'contact',
+    label: 'Contact',
+    help: 'Une accroche, vos coordonnées et une photo. Le formulaire de contact se place à côté quand cette page est choisie dans Réglages → Contact.',
+    body: {
+      label: 'Texte',
+      help: 'Facultatif : quelques lignes sous les coordonnées.',
+    },
     zones: [
       {
-        key: 'points',
-        label: 'Points de vente',
-        help: 'Un point de vente par entrée : une boutique, un marché, un salon.',
-        itemLabel: 'Point de vente',
-        maxItems: 20,
-        fields: [
-          { key: 'nom', label: 'Nom', format: 'text', maxLength: 100 },
-          { key: 'adresse', label: 'Adresse', format: 'text', maxLength: 200 },
-          {
-            key: 'horaires',
-            label: 'Horaires',
-            help: 'Un jour par ligne, par exemple « Samedi : 8 h – 13 h ».',
-            format: 'markdown',
-            maxLength: 1000,
-          },
-          {
-            key: 'carte',
-            label: 'Carte',
-            help: 'Le bouton « Carte » y place le bloc du lieu : il reste à indiquer sa position.',
-            format: 'markdown',
-            maxLength: 1000,
-          },
-        ],
+        key: 'accroche',
+        label: 'Accroche',
+        help: 'Une phrase, sous le titre.',
+        format: 'text',
+        maxLength: 200,
+      },
+      {
+        key: 'coordonnees',
+        label: 'Coordonnées',
+        help: 'Une liste de liens, un par ligne : votre adresse e-mail, votre compte Instagram.',
+        format: 'markdown',
+        maxLength: 600,
+      },
+      {
+        key: 'photo',
+        label: 'Photo',
+        help: 'Une seule photo, sous les coordonnées. Masquée sur téléphone.',
+        format: 'markdown',
+        maxLength: 500,
       },
     ],
   },

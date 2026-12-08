@@ -1,0 +1,99 @@
+sku;product;name;slug;description;variant_group;variant;price;stock;weight_grams;requires_shipping;active;categories;tags;images
+mc-carte-cadeau-20;mc-carte-cadeau;Carte cadeau;carte-cadeau;"Offrez le choix : une carte cadeau Maggy’s Creation, à dépenser sur tous les bijoux de la boutique.
+
+Vous recevez par e-mail un code à usage unique du montant choisi. Il se saisit dans le panier, au moment de commander.
+
+**Montants :** 20 €, 30 €, 50 € ou 80 €.";Montant;20 €;20,00;100;;non;oui;;carte-cadeau;images/carte-cadeau-1.webp
+mc-carte-cadeau-30;mc-carte-cadeau;;;;;30 €;30,00;100;;;;;;
+mc-carte-cadeau-50;mc-carte-cadeau;;;;;50 €;50,00;100;;;;;;
+mc-carte-cadeau-80;mc-carte-cadeau;;;;;80 €;80,00;100;;;;;;
+mc-bracelet-maillons-dores;;Bracelet Maillons dorés;bracelet-maillons-dores;"Un bracelet à gros maillons dorés, qui se porte seul ou en accumulation. Sur la photo, il accompagne un bracelet de perles beiges et un bracelet de petites perles dorées.
+
+**Dimensions :** 17 cm, plus 3 cm de rallonge.";;;24,00;8;30;oui;oui;bracelets;acier-dore;images/bracelet-maillons-dores-1.webp
+mc-boucles-petales-noir;mc-boucles-petales;Boucles Pétales;boucles-petales;"Des fleurs ajourées en argile polymère, modelées à la main et suspendues à de petites créoles dorées. Trois couleurs au choix, dont un rose pailleté pour les jours de fête.
+
+**Dimensions :** fleur de 3 cm, créole de 1,5 cm de diamètre.";Couleur;Noir;14,00;5;12;oui;oui;boucles-d-oreilles;argile-polymere|acier-dore;images/boucles-petales-1.webp
+mc-boucles-petales-rose;mc-boucles-petales;;;;;Rose;14,00;4;12;;;;;
+mc-boucles-petales-bordeaux;mc-boucles-petales;;;;;Bordeaux;14,00;3;12;;;;;
+mc-bracelet-ecaille;;Bracelet Écaille;bracelet-ecaille;"De grosses perles facettées couleur écaille, montées sur un fil élastique. Il s’enfile sans fermoir et se marie très bien avec un bracelet doré.
+
+**Dimensions :** tour de poignet de 16 à 19 cm, perles de 14 mm.";;;19,00;1;28;oui;oui;bracelets;perles-acryliques;images/bracelet-ecaille-1.webp
+mc-boucles-fleur-blanche;;Boucles Fleur blanche;boucles-fleur-blanche;"Une grande fleur blanc nacré au cœur doré, légère malgré sa taille. Elle éclaire une tenue simple comme une robe d’été.
+
+**Dimensions :** fleur de 5 cm de diamètre, attache en acier inoxydable doré.";;;22,00;9;14;oui;oui;boucles-d-oreilles;acrylique|acier-dore;images/boucles-fleur-blanche-1.webp|images/boucles-fleur-plateau.webp
+mc-bague-drop;;Bague Drop;bague-drop;"Une bague ouverte aux deux extrémités en goutte, au volume généreux. Elle s’ajuste d’une simple pression, pour passer d’un doigt à l’autre.
+
+**Dimensions :** taille réglable, du 52 au 58.";;;29,00;7;10;oui;oui;bagues;acier-dore;images/bague-drop-1.webp
+mc-boucles-coeur-raye;;Boucles Cœur rayé;boucles-coeur-raye;"Un cœur rayé noir et blanc en argile polymère, suspendu à un petit cœur. Chaque paire est modelée à la main, les rayures ne sont jamais tout à fait les mêmes.
+
+**Dimensions :** 4 cm de haut, fermoir poussette en acier inoxydable.";;;16,00;6;12;oui;oui;boucles-d-oreilles;argile-polymere;images/boucles-coeur-raye-1.webp
+mc-collier-soleil-lapis-lazuli;;Collier Soleil lapis-lazuli;collier-soleil-lapis-lazuli;"Un médaillon de lapis-lazuli frappé d’une étoile dorée, sur un rang de perles facettées dorées. Le bleu profond de la pierre change d’un collier à l’autre.
+
+**Dimensions :** 42 cm, plus 5 cm de rallonge. Médaillon de 1,8 cm.";;;45,00;6;30;oui;oui;colliers;pierres-naturelles|acier-dore;images/collier-soleil-lapis-lazuli-1.webp
+mc-creoles-coeur-cobalt;;Créoles Cœur cobalt;creoles-coeur-cobalt;"Un cœur bleu cobalt, translucide comme du verre, glissé sur une créole dorée torsadée. Le cœur est amovible, la créole se porte aussi seule.
+
+**Dimensions :** cœur de 3 cm, créole de 1,8 cm de diamètre.";;;24,00;7;14;oui;oui;boucles-d-oreilles;acrylique|acier-dore;images/creoles-coeur-cobalt-1.webp|images/creoles-coeur-cobalt-2.webp
+mc-bracelet-perles-creme;;Bracelet Perles crème;bracelet-perles-creme;"Des perles facettées couleur crème, mates et douces au toucher, montées sur un fil élastique. Un bracelet facile à assortir, à porter seul ou avec des bracelets dorés.
+
+**Dimensions :** tour de poignet de 16 à 19 cm, perles de 12 mm.";;;18,00;10;24;oui;oui;bracelets;perles-acryliques;images/bracelet-perles-creme-1.webp
+mc-bague-big-love-52;mc-bague-big-love;Bague Big love;bague-big-love;"Un grand cœur ajouré, simplement dessiné d’un fil doré. Il se pose à plat sur le doigt et se remarque sans jamais gêner.
+
+**Dimensions :** cœur de 2 cm de large, anneau de 2 mm.";Taille;52;25,00;4;8;oui;oui;bagues;acier-dore;images/bague-big-love-1.webp
+mc-bague-big-love-54;mc-bague-big-love;;;;;54;25,00;6;8;;;;;
+mc-bague-big-love-56;mc-bague-big-love;;;;;56;25,00;3;8;;;;;
+mc-boucles-fleur-prune;;Boucles Fleur prune;boucles-fleur-prune;"Une grande fleur prune aux reflets marbrés, relevée d’un cœur doré. Sa couleur profonde réchauffe les tenues d’automne.
+
+**Dimensions :** fleur de 5 cm de diamètre, attache en acier inoxydable doré.";;;22,00;7;14;oui;oui;boucles-d-oreilles;acrylique|acier-dore;images/boucles-fleur-prune-1.webp|images/boucles-fleur-plateau.webp
+mc-jonc-resine-caramel;mc-jonc-resine;Jonc Résine;jonc-resine;"Un jonc épais en résine, lisse et brillant, aux bords arrondis. Il se porte seul pour sa couleur, ou à plusieurs pour le plaisir de les entendre s’entrechoquer.
+
+**Dimensions :** diamètre intérieur de 6,5 cm, largeur de 2,5 cm.";Couleur;Caramel;22,00;4;48;oui;oui;bracelets;resine;images/jonc-resine-1.webp
+mc-jonc-resine-noir;mc-jonc-resine;;;;;Noir;22,00;0;48;;;;;
+mc-jonc-resine-bordeaux;mc-jonc-resine;;;;;Bordeaux;22,00;3;48;;;;;
+mc-collier-perles-dorees;;Collier Perles dorées;collier-perles-dorees;"Un rang de petites perles dorées, fin et lumineux, terminé par une étoile sur la rallonge. Le collier de tous les jours, à porter seul ou sous un pendentif.
+
+**Dimensions :** 40 cm, plus 5 cm de rallonge. Perles de 3 mm.";;;26,00;12;16;oui;oui;colliers;acier-dore;images/collier-perles-dorees-1.webp|images/collier-perles-dorees-2.webp
+mc-creoles-coeur-ecaille;;Créoles Cœur écaille;creoles-coeur-ecaille;"Un cœur couleur écaille, translucide, glissé sur une créole dorée torsadée. Le cœur est amovible, la créole se porte aussi seule.
+
+**Dimensions :** cœur de 3,5 cm, créole de 2 cm de diamètre.";;;26,00;8;14;oui;oui;boucles-d-oreilles;coup-de-coeur|acrylique|acier-dore;images/creoles-coeur-ecaille-1.webp
+mc-bracelet-perles-facettees-vert;mc-bracelet-perles-facettees;Bracelet Perles facettées;bracelet-perles-facettees;"De grosses perles facettées, marbrées ou translucides, montées sur un fil élastique. Un bracelet par couleur, à choisir seul ou à empiler en arc-en-ciel.
+
+**Dimensions :** tour de poignet de 16 à 19 cm, perles de 12 mm.";Couleur;Vert;16,00;6;24;oui;oui;bracelets;coup-de-coeur|perles-acryliques;images/bracelet-perles-facettees-1.webp|images/bracelet-perles-facettees-2.webp
+mc-bracelet-perles-facettees-prune;mc-bracelet-perles-facettees;;;;;Prune;16,00;5;24;;;;;
+mc-bracelet-perles-facettees-bordeaux;mc-bracelet-perles-facettees;;;;;Bordeaux;16,00;4;24;;;;;
+mc-bracelet-perles-facettees-ecaille;mc-bracelet-perles-facettees;;;;;Écaille;16,00;7;24;;;;;
+mc-bracelet-perles-facettees-moutarde;mc-bracelet-perles-facettees;;;;;Moutarde;16,00;5;24;;;;;
+mc-bracelet-perles-facettees-beige;mc-bracelet-perles-facettees;;;;;Beige;16,00;3;24;;;;;
+mc-bague-manuela;;Bague Manuela;bague-manuela;"Un serpent doré qui s’enroule autour du doigt, la tête finement ciselée. La bague est ouverte et s’ajuste d’une simple pression.
+
+**Dimensions :** taille réglable, du 52 au 58.";;;28,00;9;8;oui;oui;bagues;coup-de-coeur|acier-dore;images/bague-manuela-1.webp
+mc-boucles-fleur-ecaille;;Boucles Fleur écaille;boucles-fleur-ecaille;"Une grande fleur couleur écaille, aux reflets ambrés, relevée d’un cœur doré. Portée, elle accroche la lumière à chaque mouvement.
+
+**Dimensions :** fleur de 5 cm de diamètre, attache en acier inoxydable doré.";;;22,00;0;14;oui;oui;boucles-d-oreilles;acrylique|acier-dore;images/boucles-fleur-ecaille-1.webp|images/boucles-fleur-ecaille-2.webp
+mc-creoles-coeur-rose;;Créoles Cœur rose;creoles-coeur-rose;"Un cœur rose marbré, tout en rondeur, glissé sur une créole dorée torsadée. Le cœur est amovible, la créole se porte aussi seule.
+
+**Dimensions :** cœur de 3 cm, créole de 1,8 cm de diamètre.";;;24,00;2;14;oui;oui;boucles-d-oreilles;acrylique|acier-dore;images/creoles-coeur-rose-1.webp
+mc-collier-marbre;;Collier Marbré;collier-marbre;"De grosses perles marbrées aux couleurs pastel, où se mêlent le rose, le bleu et l’orange. Une petite étoile dorée termine la rallonge.
+
+**Dimensions :** 42 cm, plus 5 cm de rallonge. Perles de 12 mm.";;;32,00;6;46;oui;oui;colliers;perles-acryliques|acier-dore;images/collier-marbre-1.webp|images/collier-marbre-2.webp
+mc-collier-soleil;;Collier Soleil;collier-soleil;"Un médaillon de cornaline frappé d’un soleil doré, sur un rang de perles dorées. Le rouge de la pierre varie d’un collier à l’autre, du rouge orangé au rouge profond.
+
+**Dimensions :** 40 cm, plus 5 cm de rallonge. Médaillon de 1,8 cm.";;;42,00;7;28;oui;oui;colliers;pierres-naturelles|acier-dore;images/collier-soleil-1.webp|images/collier-soleil-2.webp
+mc-boucles-eventail-moutarde;mc-boucles-eventail;Boucles Éventail;boucles-eventail;"Un éventail strié en argile polymère, surmonté d’une pastille marbrée noir et blanc. Chaque paire est modelée à la main, le marbré est donc unique.
+
+**Dimensions :** 3,5 cm de large, fermoir poussette en acier inoxydable.";Couleur;Moutarde;18,00;6;12;oui;oui;boucles-d-oreilles;argile-polymere;images/boucles-eventail-1.webp|images/boucles-eventail-2.webp|images/boucles-eventail-3.webp
+mc-boucles-eventail-vert;mc-boucles-eventail;;;;;Vert;18,00;4;12;;;;;
+mc-boucles-eventail-argente;mc-boucles-eventail;;;;;Argenté;18,00;3;12;;;;;
+mc-boucles-fleur-cobalt;;Boucles Fleur cobalt;boucles-fleur-cobalt;"Une grande fleur bleu cobalt aux pétales marbrés, relevée d’un cœur doré. Un bleu franc, qui se suffit à lui-même.
+
+**Dimensions :** fleur de 5 cm de diamètre, attache en acier inoxydable doré.";;;22,00;8;14;oui;oui;boucles-d-oreilles;acrylique|acier-dore;images/boucles-fleur-cobalt-1.webp|images/boucles-fleur-cobalt-2.webp
+mc-creoles-coeur-sauge;mc-creoles-coeur;Créoles Cœur;creoles-coeur;"Un cœur tout en rondeur, glissé sur une créole dorée torsadée. Le cœur est amovible : la créole se porte aussi seule, et les deux couleurs se mélangent d’une oreille à l’autre.
+
+**Dimensions :** cœur de 3 cm, créole de 1,8 cm de diamètre.";Couleur;Sauge;24,00;6;14;oui;oui;boucles-d-oreilles;acrylique|acier-dore;images/creoles-coeur-1.webp|images/creoles-coeur-2.webp
+mc-creoles-coeur-orange;mc-creoles-coeur;;;;;Orange;24,00;4;14;;;;;
+mc-collier-trefle-aventurine;mc-collier-trefle;Collier Trèfle;collier-trefle;"Un trèfle taillé dans une pierre naturelle, piqué d’une étoile dorée, au bout d’une chaîne fine. Chaque pierre a son veinage : aucun trèfle ne ressemble tout à fait à un autre.
+
+**Dimensions :** chaîne de 40 cm, plus 5 cm de rallonge. Pendentif de 2 cm.";Pierre;Aventurine;34,00;5;12;oui;oui;colliers;coup-de-coeur|pierres-naturelles|acier-dore;images/collier-trefle-1.webp|images/collier-trefle-2.webp
+mc-collier-trefle-lapis-lazuli;mc-collier-trefle;;;;;Lapis-lazuli;34,00;4;12;;;;;
+mc-collier-trefle-quartz-rose;mc-collier-trefle;;;;;Quartz rose;34,00;6;12;;;;;
+mc-collier-trefle-malachite;mc-collier-trefle;;;;;Malachite;34,00;2;12;;;;;
+mc-collier-trefle-turquoise-africaine;mc-collier-trefle;;;;;Turquoise africaine;34,00;3;12;;;;;
