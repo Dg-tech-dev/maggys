@@ -73,11 +73,15 @@ l'histoire, vignettes Instagram) demandent une intervention : elles sont dans
 Les règles du design et la façon de régénérer la signature sont dans
 `client/docs/DESIGN.md`.
 
-## Avant la mise en ligne
+## Avant l'ouverture
 
-La marche à suivre est celle du socle, `docs/operations/mise-en-ligne.md` :
-ressources, mot de passe de l'administration posé avant le premier déploiement
-(`npm run shopctl -- admin password`), déploiement, certification et recette.
+La boutique se construit directement en production, fermée jusqu'à
+l'ouverture (ADR 0015) : la cliente y saisit ses contenus, que rien ne
+recopie ensuite. La marche à suivre est celle du socle,
+`docs/operations/mise-en-ligne.md`, sur le compte mutualisé de l'agence :
+ressources, mot de passe de l'administration posé avant le premier
+déploiement (`npm run shopctl -- admin password --env production`),
+déploiement par le dépôt de flotte, puis certification et recette.
 Ce qui est propre à cette boutique :
 
 - dans Admin → Réglages : les clés Stripe, la clé Resend et l'expéditeur des
@@ -96,12 +100,21 @@ Ce qui est propre à cette boutique :
 - la commande réelle en point relais prévue par la campagne du socle
   (`docs/certification/points-relais-commandes.md`, partie B) ;
 - le domaine. Tant que la cliente saisit ses contenus, la page d'attente
-  reste sur `maggys-creation.fr` : la boutique ne peut pas y répondre avant
-  l'ouverture. Et sur le compte mutualisé elle arrive par un CNAME (ADR 0019),
-  ce qu'un domaine nu n'accepte pas dans une zone DNS classique comme celle
-  d'OVH : à l'ouverture, soit elle répond sur `www.maggys-creation.fr` et le
-  domaine nu y redirige, soit la zone DNS passe chez un fournisseur qui
-  aplatit le CNAME à la racine. `cloudflare.productionDomain` suit ce choix.
+  reste sur `maggys-creation.fr` et la boutique répond à une adresse
+  provisoire, `maggys.dg-tech.dev`, dans une zone de l'agence
+  (`cloudflare.productionDomain`). À l'ouverture, cette ligne du manifeste
+  nomme l'adresse publique, et deux voies y mènent. Soit le domaine garde son
+  DNS où il est et arrive par un CNAME vers la zone SaaS du compte
+  (`cloudflare.saasZone`, ADR 0019) : un domaine nu n'en accepte pas dans une
+  zone DNS classique comme celle d'OVH, la boutique répond alors sur
+  `www.maggys-creation.fr` et le domaine nu y redirige. Soit la zone DNS du
+  domaine rejoint le compte Cloudflare de l'agence, qui porte alors tout son
+  DNS, e-mail compris : la boutique répond sur le domaine nu, sans CNAME.
+  Dans les deux cas, la bascule demande un nouveau déploiement, l'adresse
+  provisoire détachée du Worker (elle resterait une seconde copie de la
+  boutique), le webhook Stripe déclaré sur l'adresse publique, le nom d'hôte
+  ajouté au widget Turnstile s'il sert, et la correction des liens que les
+  contenus porteraient en toutes lettres vers l'adresse provisoire.
   L'ancienne adresse `/mentions-legales/` de la page d'attente est déjà
   redirigée vers la page « Mentions légales » (`public/_redirects`) : garder
   à cette page son adresse `/pages/mentions-legales`.

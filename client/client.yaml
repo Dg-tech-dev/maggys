@@ -36,9 +36,16 @@ features:
 
 # Où elle tourne. Tous ces noms sont visibles dans le compte Cloudflare.
 cloudflare:
+  # Le compte Cloudflare mutualisé de l'agence (ADR 0019). provision, deploy et
+  # catalog --remote refusent une session Wrangler qui ne le voit pas.
+  accountId: 305a2bac9fb247fb3d5bc9ff46a4635b
   jurisdiction: eu
   workerName: minshop-maggys
-  productionDomain: maggys-creation.fr
+  # Adresse provisoire, dans une zone de l'agence sur ce compte : la cliente y
+  # saisit ses contenus pendant que la page d'attente garde maggys-creation.fr.
+  # À l'ouverture, cette ligne nomme l'adresse publique (client/README.md,
+  # « Avant l'ouverture »).
+  productionDomain: maggys.dg-tech.dev
 
 # E-mails transactionnels. Aucune clé d'API ici, jamais.
 email:
