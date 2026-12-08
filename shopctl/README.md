@@ -70,6 +70,7 @@ recours, pas la source. Une bifurcation, un miroir ou un chemin local passé à
 | `shopctl fleet init \| repo` | après le pilote | Le dépôt de flotte du compte mutualisé (ADR 0019) : ses workflows, puis le dépôt GitHub et ses secrets. |
 | `shopctl fleet usage` | après le pilote | La consommation du compte mutualisé : la facture projetée en Workers Paid, les quotas du jour en Workers Free. |
 | `shopctl certify --env production` | après le pilote | Juge, en lecture seule, si la boutique est certifiable ; `--write` écrit le rapport. |
+| `shopctl report --env production` | après le pilote | Le rapport trimestriel au commerçant : ventes, évolutions, Google, audience, dans une issue du dépôt de la boutique. |
 
 ## `shopctl new`
 
@@ -562,14 +563,15 @@ Aucun jeton Cloudflare ne se limite à la base d'une boutique ; les jetons viven
 donc là, et nulle part ailleurs :
 
 ```sh
-npm run shopctl -- fleet init                         # workflows Deploy et Nightly du parc
+npm run shopctl -- fleet init                         # workflows Deploy, Nightly et Quarterly report
 git add -A && git commit -m "Flotte"
 npm run shopctl -- fleet repo --reviewer <login>      # dépôt public, environnements, secrets
 npm run shopctl -- repo --fleet agence/minshop-fleet  # depuis chaque boutique
 ```
 
-`fleet init` écrit `.github/workflows/deploy.yml`, `.github/workflows/nightly.yml`
-et `.github/fleet/shops.mjs` depuis les modèles de `shopctl/templates/fleet/` ;
+`fleet init` écrit `.github/workflows/deploy.yml`, `.github/workflows/nightly.yml`,
+`.github/workflows/report.yml` et `.github/fleet/shops.mjs` depuis les modèles de
+`shopctl/templates/fleet/` ;
 relancé, il les réécrit. Le Deploy du parc extrait la boutique choisie et y lance
 `shopctl provision` puis `shopctl deploy`, avec le shopctl de **son** socle ; le
 Nightly sauvegarde la production de chaque boutique deux fois par jour, une à la
@@ -582,7 +584,23 @@ obligatoires. Les jetons viennent de l'environnement — `CLOUDFLARE_API_TOKEN`
 (ou `_STAGING`, `_PRODUCTION`), `CLOUDFLARE_API_TOKEN_BACKUP`,
 `CLOUDFLARE_API_TOKEN_MONITOR`, `SHOPCTL_BACKUP_KEY`, et `SHOPS_READ_TOKEN` quand
 les dépôts de boutique sont privés —, le compte des manifestes des boutiques
-inscrites, qui doivent tous nommer le même.
+inscrites, qui doivent tous nommer le même. Le jeton de surveillance va dans
+l'environnement `monitor`, limité à la branche par défaut comme `backup` : son
+« D1 en lecture » lit les bases de toutes les boutiques. Resté en secret du
+dépôt, posé par un socle plus ancien, il est nommé avec le `gh secret delete`
+qui le retire, jamais supprimé.
+
+Le dépôt étant public, ses journaux se lisent sans compte et ses artefacts se
+téléchargent avec n'importe lequel. Les workflows du parc gardent donc chaque
+rapport de shopctl sur le runner, JSON et texte : le journal et l'artefact
+n'en reçoivent que le résumé que tire `.github/fleet/shops.mjs report` — l'issue,
+les contrôles en échec, l'archive, le bookmark Time Travel et la version de
+retour d'un déploiement, et, quand la commande échoue, son erreur et ses lignes
+✗ et !. Un rapport de sauvegarde compte les lignes de chaque table, `orders`
+comprise, deux fois par nuit et par boutique : il ne sort pas. Les jetons ne
+sont donnés qu'aux étapes qui lancent shopctl, `npm ci` tourne sans les scripts
+d'installation des dépendances et aucun checkout ne garde son jeton dans la
+configuration git.
 
 `repo --fleet` pose la variable `MINSHOP_FLEET` dans le dépôt de la boutique et
 aucun environnement : le Deploy de la boutique refuse alors de tourner, son
@@ -617,6 +635,31 @@ base proche de ses 500 Mo, ou à cinq Workers (les cinq crons du plan). Le
 Nightly de la flotte prend le plan dans la variable `MINSHOP_ACCOUNT_PLAN`
 (`paid` si elle est absente) ; `--budget` n'a pas de sens au plan gratuit, et
 la commande le refuse.
+
+**Le rapport trimestriel** (ADR 0035) est le workflow « Quarterly report » du
+dépôt de flotte : le 5 janvier, avril, juillet et octobre, `shopctl report --env
+production --publish` pour chaque boutique suivie de `fleet.json`, avec le shopctl de
+son socle (v0.13.3 au moins), sur le trimestre écoulé. Ventes lues dans la base
+de production (des agrégats seulement), évolutions tirées de l'historique git
+de la boutique et des notes des versions du socle franchies, référencement par
+Google Search Console, fréquentation par Umami ; une source illisible ou non
+raccordée est dite, et le rapport sort avec les autres. Il va dans l'issue
+« Rapport trimestriel — <trimestre> » du dépôt de la boutique, qui doit être
+privé et avoir ses issues : la commande refuse les autres avant de rien lire.
+L'agence relit l'issue et envoie elle-même le message qui la termine. Seules
+les boutiques dont `fleet.json` dit le début du suivi, `"reportSince":
+"AAAA-MM-JJ"`, reçoivent un rapport.
+`fleet repo` pose l'environnement `report` : le jeton de surveillance,
+`REPORT_ISSUES_TOKEN` et, s'ils sont exportés, `GSC_SERVICE_ACCOUNT_JSON` et
+`UMAMI_API_KEY`. La mise en place et chaque trimestre :
+[`docs/operations/rapport-trimestriel.md`](../docs/operations/rapport-trimestriel.md).
+
+En local, sur une boutique :
+
+```sh
+CLOUDFLARE_API_TOKEN=… npm run shopctl -- report --env production --out /tmp/rapport           # trimestre écoulé
+CLOUDFLARE_API_TOKEN=… npm run shopctl -- report --env production --current --out /tmp/rapport # aperçu
+```
 
 **Côté socle**, publier une version passe par une porte :
 
