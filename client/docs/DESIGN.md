@@ -262,7 +262,7 @@ Grilles : produits en 4 colonnes (gouttières 16 à 28 px, 48 px entre les rang�
 Hybride et strict : les objets réels portent une ombre portée douce et décalée vers le bas, l’interface reste à plat et se détache par la teinte (lin sur suédine). Les cartes produit, récapitulatifs, champs et panneaux n’ont aucune ombre.
 
 ### Shadow Vocabulary
-- **Objet posé** (`filter: drop-shadow(0 34px 38px rgb(59 36 22 / 0.26)) drop-shadow(0 8px 10px rgb(59 36 22 / 0.18))`): plateaux détourés de l’accueil, des matières, de la galerie et de la page d’attente.
+- **Objet posé** (`filter: drop-shadow(0 34px 38px rgb(59 36 22 / 0.26)) drop-shadow(0 8px 10px rgb(59 36 22 / 0.18))`): plateaux détourés de l’accueil, des matières, de la galerie et de la page d’attente. L’ombre est portée par la photo elle-même, jamais par un bloc qui contient un élément animé ou déplacé au défilement : le navigateur la recalculerait à chaque image.
 - **Forme découpée** (`filter: drop-shadow(0 20px 22px rgb(59 36 22 / 0.2)) drop-shadow(0 4px 6px rgb(59 36 22 / 0.12))`): photos de familles et en-tête de collection.
 - **Flottant** (`box-shadow: 0 18px 40px rgb(42 29 20 / 0.22)`): bulle du point, notification d’ajout, panneau de recherche.
 - **Étiquette posée** (`box-shadow: 0 12px 26px rgb(42 29 20 / 0.18)`): légende posée sur un plateau.
