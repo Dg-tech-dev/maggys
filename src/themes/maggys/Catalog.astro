@@ -7,8 +7,6 @@ import CatalogPagination from '../../features/storefront/controls/CatalogPaginat
 import { t } from '../../features/i18n';
 import Icone from './Icone.astro';
 import { lire } from './lire';
-import { ligneMatieres } from './etiquettes';
-import { teinte } from './pierres';
 import { NOTRE_HISTOIRE, TOUS_LES_BIJOUX, forme } from './liens';
 
 /**
@@ -25,10 +23,9 @@ import { NOTRE_HISTOIRE, TOUS_LES_BIJOUX, forme } from './liens';
  *
  * Ce qui vient de la boutique : les familles sont les catégories de premier
  * niveau, avec leur photo ; les nouveautés sont les huit bijoux les plus
- * récents ; le point d'intérêt du plateau montre le produit mis en avant
- * (Admin → Réglages). Les textes sont ceux d'Admin → Textes du thème. Les
- * photos de décor (les deux plateaux détourés, l'arche de l'histoire, les
- * cinq carrés d'Instagram) sont des fichiers du thème, sous public/maggys/.
+ * récents. Les textes sont ceux d'Admin → Textes du thème. Les photos de
+ * décor (les deux plateaux détourés, l'arche de l'histoire, les cinq carrés
+ * d'Instagram) sont des fichiers du thème, sous public/maggys/.
  *
  * <CatalogSort> et <CatalogPagination> sont habillés par leur classe seule :
  * leurs adresses portent ce dont dépendent l'adresse canonique et le cache.
@@ -40,10 +37,6 @@ interface Props {
 const { model } = Astro.props;
 const accueil = model.route === 'home';
 const texte = lire(model.texts);
-
-const vedette = model.featured;
-const teintes = vedette ? vedette.variants.map((variante) => ({ nom: variante.label, couleur: teinte(variante.label) })) : [];
-const pierres = teintes.length > 0 && teintes.every((pierre) => pierre.couleur) ? teintes : [];
 
 const nouveautes = model.products.slice(0, 8);
 const matieres = [1, 2, 3, 4].map((rang) => ({
@@ -91,42 +84,6 @@ const photosInstagram = [
                 fetchpriority="high"
                 decoding="async"
               />
-              {vedette && (
-                <Fragment>
-                  <button
-                    class="hotspot"
-                    type="button"
-                    style="--x:40%;--y:69%"
-                    aria-expanded="false"
-                    aria-controls="carte-vedette"
-                  >
-                    <Icone name="star" class="icon--star" />
-                    <span class="visually-hidden">Voir {vedette.name}</span>
-                  </button>
-                  <div class="hotspot-card" id="carte-vedette" style="--x:40%;--y:69%">
-                    <p class="hotspot-card__title">{vedette.name}</p>
-                    {ligneMatieres(vedette.tags) && (
-                      <p class="hotspot-card__text">{ligneMatieres(vedette.tags)}</p>
-                    )}
-                    {pierres.length > 0 && (
-                      <ul class="stone-dots" aria-label={vedette.variantLabel ?? t('product.option')}>
-                        {pierres.map((pierre) => (
-                          <li style={`--c:${pierre.couleur}`}>
-                            <span class="visually-hidden">{pierre.nom}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    <div class="hotspot-card__foot">
-                      <span class="price">
-                        {vedette.priceVaries && t('product.priceFrom')}
-                        {vedette.formattedPrice}
-                      </span>
-                      <a href={vedette.href}>Voir le bijou</a>
-                    </div>
-                  </div>
-                </Fragment>
-              )}
             </div>
           </figure>
         </div>
@@ -320,29 +277,9 @@ const photosInstagram = [
 
 <script>
   // @ts-nocheck -- script client en JS simple, comme ceux du socle
-  // Amélioration progressive, pour l'accueil seul (la liste n'a ni point
-  // d'intérêt ni plateau) : sans ce script, la carte du point d'intérêt
-  // s'ouvre déjà au survol et au focus (components.css).
-  const points = [...document.querySelectorAll('.hotspot')];
-  const replier = () => points.forEach((point) => point.setAttribute('aria-expanded', 'false'));
-  for (const point of points) {
-    point.addEventListener('click', (event) => {
-      event.stopPropagation();
-      const ouvert = point.getAttribute('aria-expanded') === 'true';
-      replier();
-      point.setAttribute('aria-expanded', String(!ouvert));
-    });
-  }
-  if (points.length > 0) {
-    document.addEventListener('click', (event) => {
-      if (!event.target.closest?.('.hotspot-card')) replier();
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') replier();
-    });
-  }
-
-  // Le plateau dérive de quelques degrés pendant que l'ouverture défile.
+  // Amélioration progressive, pour l'accueil seul (la liste n'a pas de
+  // plateau) : le plateau dérive de quelques degrés pendant que l'ouverture
+  // défile.
   const plateau = document.querySelector('[data-derive]');
   if (plateau && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let enCours = false;
