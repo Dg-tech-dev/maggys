@@ -313,7 +313,7 @@ Angles doux et formes de galets. Rayons : 6 px (cases), 14 px (champs, vignettes
 - **Pied de page:** bordure damier de 32px puis noyer foncé ; logo rond, Boutique, La marque, Informations (cinq pages légales) ; mention « Site réalisé par Studio Maestro » en bas à droite.
 
 ### Plateau posé
-Le plateau détouré (cut-out transparent) est incliné à −9° avec l’ombre d’objet, se pose en 1,4s au chargement et dérive de 4° au défilement. Sans détourage, une photo découpée en goutte prend la même place. La photo est seule sur le plateau : le point d’intérêt du design system (étoile, onde et bulle) n’est pas repris, et ses règles restent dans `styles/components.css`, copie conforme, sans rien qui les emploie.
+Le plateau détouré (cut-out transparent) est incliné à −9° avec l’ombre d’objet, se pose en 1,4s au chargement et dérive de 4° au défilement. Sans détourage, une photo découpée en goutte prend la même place. Dans la boutique, le plateau de l’ouverture est photographié entier et plus élancé que celui du design system (656 × 1600, redressé au détourage pour que l’inclinaison reste celle du système) : il se pose dans 92 % de la hauteur de l’ouverture au lieu de glisser sous l’en-tête, et sur téléphone l’ouverture lui donne 420px de haut. La photo est seule sur le plateau : le point d’intérêt du design system (étoile, onde et bulle) n’est pas repris, et ses règles restent dans `styles/components.css`, copie conforme, sans rien qui les emploie.
 
 ### Familles
 Photo découpée dans la forme de sa famille avec l’ombre de forme, nom centré en Young Serif suivi d’une flèche ; au survol la forme se soulève de 8px et pivote de −1,5°. Variante réduite de 120px pour les états vides.
