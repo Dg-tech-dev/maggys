@@ -483,6 +483,28 @@ main.page-shell:has(> .vitrine) {
 
 /* ---------- L'accueil ---------- */
 
+/* Le plateau de l'ouverture est photographié entier, et plus élancé que celui
+   du design system (656 × 1600 contre 973 × 1600, coupé par le haut de sa
+   photo) : il se pose dans la hauteur de l'ouverture au lieu de glisser sous
+   l'en-tête. */
+.vitrine .posed-tray {
+  top: 4%;
+  width: auto;
+  height: 92%;
+  aspect-ratio: 656 / 1600;
+}
+
+@media (max-width: 760px) {
+  .vitrine .hero__stage {
+    height: 420px;
+  }
+
+  .vitrine .posed-tray {
+    top: 3%;
+    height: 94%;
+  }
+}
+
 /* Une famille sans photo garde sa forme, en suédine ombrée. */
 .family-card__blank {
   display: block;
