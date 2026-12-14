@@ -25,11 +25,13 @@ import {
 } from '../../../features/shipping/boxtal/orderLabel.ts';
 import { shouldSendCustomerOrderEmail } from '../../../features/email/orderPolicy';
 import RefundPanel from '../../../features/refunds/RefundPanel.astro';
+import ProductImage from '../../../features/products/ProductImage.astro';
 import { formatWeight } from '../../../features/shipping/weight';
 import { parseOrderOrLegacyPublicId } from '../../../features/ids/publicId';
 import { t, type MessageKey } from '../../../features/i18n';
 import { customizationText, parseCustomization } from '../../../features/products/customization';
 import { fulfillmentLabel, isPickupOrder } from '../../../features/orders/fulfillment';
+import { listOrderDocuments } from '../../../features/invoices/db';
 
 // The route param is the order public ID — ord_ or a preserved legacy shape
 // (hex32/UUID). Numeric row ids are not accepted.
@@ -71,6 +73,8 @@ const outcomeLabel = (outcome: string) =>
   OUTCOME_LABELS[outcome] ? t(OUTCOME_LABELS[outcome]) : outcome;
 const timeZone = Astro.locals.settings?.timeZone ?? getConfig().timeZone;
 const items = await listOrderItemsWithImages(env.DB, order.id);
+// Its invoice and credit notes (ADR 0036), each a link to its PDF.
+const documents = await listOrderDocuments(env.DB, order.id);
 const inventoryExceptions = await listOrderInventoryExceptions(env.DB, order.id);
 const fulfilled = order.fulfillment_status === 'fulfilled';
 // A pickup is made ready to collect, never shipped (ticket #238): its own
@@ -364,6 +368,27 @@ const willEmailCustomer =
       <dd class="font-mono text-xs break-all">{order.provider_session_id ?? '—'}</dd>
     </div>
   </dl>
+
+  {
+    documents.length > 0 && (
+      <div class="mb-8 rounded-lg border border-line p-5" data-order-invoices>
+        <h2 class="mb-3 text-xs uppercase tracking-widest text-gray-400">{t('admin.invoices.order.heading')}</h2>
+        <ul class="space-y-1 text-sm">
+          {documents.map((document) => (
+            <li>
+              <a class="font-medium underline" href={`/api/admin/invoices/${document.number}`}>
+                {document.kind === 'credit_note'
+                  ? t('admin.invoices.order.creditNote', { numero: document.number })
+                  : t('admin.invoices.order.invoice', { numero: document.number })}
+              </a>
+              {' · '}
+              <span class="tabular-nums">{formatPrice(document.total_cents, document.currency)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
 
   <RefundPanel order={order} timeZone={timeZone} />
 
@@ -843,17 +868,29 @@ const willEmailCustomer =
         items.map((it) => (
           <tr class="border-b border-line">
             <td class="py-3 pr-4">
-              {it.product_public_id ? (
-                <a href={`/admin/products/${it.product_public_id}/edit`} class="text-accent hover:underline">
-                  {it.name}
-                </a>
-              ) : (
-                it.name
-              )}
-              {/* What the buyer typed — the text to embroider, engrave, print. */}
-              {parseCustomization(it.customization).map((entry) => (
-                <span class="mt-1 block break-words text-xs text-gray-600">{customizationText(entry)}</span>
-              ))}
+              {/* The photo of what was sold: the variant's, when it has one
+                  (ticket #299), as in the order's e-mails. */}
+              <div class="flex items-start gap-3">
+                <ProductImage
+                  imageKey={it.image_key}
+                  alt=""
+                  usage="thumbnail"
+                  class="h-10 w-10 shrink-0 rounded object-cover"
+                />
+                <div class="min-w-0">
+                  {it.product_public_id ? (
+                    <a href={`/admin/products/${it.product_public_id}/edit`} class="text-accent hover:underline">
+                      {it.name}
+                    </a>
+                  ) : (
+                    it.name
+                  )}
+                  {/* What the buyer typed — the text to embroider, engrave, print. */}
+                  {parseCustomization(it.customization).map((entry) => (
+                    <span class="mt-1 block break-words text-xs text-gray-600">{customizationText(entry)}</span>
+                  ))}
+                </div>
+              </div>
             </td>
             <td data-label={t('admin.orders.detail.items.unitPrice')} class="py-3 pr-4 tabular-nums">{formatPrice(it.price_cents, order.currency)}</td>
             <td data-label={t('admin.orders.detail.items.quantity')} class="py-3 pr-4 tabular-nums">{it.quantity}</td>

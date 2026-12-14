@@ -4,6 +4,7 @@ import { DEFAULT_CURRENCY, DEFAULT_TIME_ZONE } from './features/i18n/locale.ts';
 import { formatDateTime } from './features/i18n/format.ts';
 import type { ShippingConfig } from './features/shipping/calculator';
 import { DEFAULT_VAT_RATE_BPS, type VatExemption } from './features/legal/vat.ts';
+import { OPEN_AI_POLICY, type AiPolicy } from './features/seo/robots.ts';
 
 /**
  * Site-wide settings SCHEMA + DEFAULTS. This file is upstream-owned: to change
@@ -95,6 +96,28 @@ export interface SiteConfig {
      * refuses a shop whose manifest and build disagree on either.
      */
     vatExemption: VatExemption | null;
+  };
+  /**
+   * The numbered invoice (ADR 0036): every paid order gets its invoice, issued
+   * and numbered in the batch that records it, and every refund its credit
+   * note. OFF by default, switched on shop by shop by the agency, with the
+   * merchant's accountant: the manifest's `commerce.invoiceStrategy: invoice`
+   * is the agency's record of it, and `npm run config:validate` refuses a shop
+   * whose manifest and build disagree. Not an admin toggle: switching a
+   * shop's invoicing on or off in the middle of a year is its accountant's
+   * decision, read in a pull request.
+   *
+   * Switched on, the module is in service once the seller's identity is
+   * complete in Admin → Réglages → Facturation; until then the shop sells
+   * without invoicing, and every admin screen says so.
+   *
+   * The `INVOICING` var (`on`) is the default under a store.config.ts that
+   * does not set it, for a test that boots the built Worker, as `RELAY_POINTS`
+   * is for relay points. The wrangler template renders no such var: a
+   * deployed shop runs what its store.config.ts says.
+   */
+  invoicing: {
+    enabled: boolean;
   };
   /**
    * Downscale + recompress uploaded product images to WebP on upload via the
@@ -252,6 +275,23 @@ export interface SiteConfig {
   admin: {
     supportEmail: string;
   };
+  /**
+   * What AI robots may do with the shop (ticket #281): `answerEngines`, the
+   * engines that read it to answer a question and the assistants that fetch a
+   * page for their user; `training`, the crawlers that collect its text and
+   * photos for a model; `agentCheckout`, an agent buying through the JSON
+   * checkout or the MCP endpoint. All three open by default.
+   *
+   * robots.txt and llms.txt follow it (features/seo/robots.ts): a group that
+   * shuts out each family refused, a `Content-Signal` line, and no « For
+   * agents » section in llms.txt when agents may not buy. Build-time, never in
+   * Admin → Réglages: Cloudflare's AI Crawl Control, which only the agency
+   * sets, has to say the same at the door, so the two change together, at a
+   * Deploy (docs/operations/mise-en-ligne.md, section 4). The JSON checkout
+   * stays served whatever this says, since the remote gates buy through it:
+   * `agentCheckout: false` asks robots, it locks no door.
+   */
+  ai: AiPolicy;
 }
 
 /**
@@ -299,6 +339,9 @@ function defaultConfig(): SiteConfig {
       termsVersion: '1', // bump on every change a customer would have to re-accept
       vatRateBps: DEFAULT_VAT_RATE_BPS, // 20 % — the French standard rate
       vatExemption: null, // 'franchise' for a seller under art. 293 B du CGI
+    },
+    invoicing: {
+      enabled: env.INVOICING === 'on', // the numbered invoice (ADR 0036): with invoiceStrategy: invoice in the manifest
     },
     images: {
       optimizeOnUpload: false, // the IMAGES binding is declared; a shop opts in here or in Admin
@@ -372,6 +415,7 @@ function defaultConfig(): SiteConfig {
     admin: {
       supportEmail: env.MINSHOP_SUPPORT_EMAIL ?? '', // the footer's help link, from the deploy ('' = none)
     },
+    ai: { ...OPEN_AI_POLICY }, // answer engines, training, agent checkout: all open
   };
 }
 

@@ -168,6 +168,27 @@ défaire.
   ```
 
   Attendu : `301`, vers `https://<domaine>/products`.
+- [ ] **Robots d'IA** : AI Crawl Control, sur la même zone, dit ce que dit
+  `ai` dans `src/store.config.ts` (ticket #281, depuis `v0.15.0`). Chaque
+  robot que robots.txt range dans un groupe `Disallow: /` y est bloqué :
+  GPTBot, ClaudeBot et CCBot quand l'entraînement est refusé ;
+  OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot, Claude-User
+  et Applebot quand les moteurs de réponse le sont. Les autres restent
+  autorisés : une zone nouvelle peut bloquer les robots d'IA d'emblée, ce
+  qu'une boutique sans réglage `ai` ne demande pas. Google-Extended et
+  Applebot-Extended ne parcourent rien, robots.txt parle seul pour eux. Ne
+  pas laisser Cloudflare gérer robots.txt : il écrirait ses propres groupes
+  et son propre `Content-Signal` devant ceux de la boutique. Le réglage
+  change par une pull request ; cet alignement suit le Deploy qui la met en
+  ligne. Contrôle :
+
+  ```sh
+  curl -s https://<domaine>/robots.txt | head -n 1
+  ```
+
+  Attendu : `User-agent: *`, ou `# Content signals (https://contentsignals.org) …`
+  quand le réglage refuse un usage : la première ligne est celle de la
+  boutique.
 
 ## 5. Installer et saisir sur B
 
@@ -200,6 +221,18 @@ voient les clients. Ensuite, dans Admin → Réglages :
   déploiement. Et le reçu de Stripe, à décider
   avec lui : la boutique envoie déjà le sien, et Stripe en ajoute un second si
   « Paiements réussis » est activé dans ses E-mails aux clients ;
+- [ ] **Référencement** → **Votre boutique dans Google** : ses pages sur
+  d'autres sites, le délai de préparation et les retours, tels que le
+  commerçant les tient (ticket #279). Vides, les fiches n'annoncent ni délai
+  ni retours ; les frais de port, eux, viennent des zones de livraison.
+  Contrôle : une fiche d'un article expédié passée au test des résultats
+  enrichis de Google (`https://search.google.com/test/rich-results`), qui
+  doit lire une « Fiche de marchand » sans erreur, et un `OnlineStore` :
+
+  ```sh
+  curl -s https://<domaine>/ | grep -o '"@type":"OnlineStore"'
+  ```
+
 - [ ] les **pages légales** écrites par le commerçant, relues par un conseil
   et publiées, le menu du pied de page. La page affiche son titre : le texte
   ne le répète pas en `# Titre`, sans quoi il paraît deux fois (les squelettes
@@ -214,9 +247,14 @@ voient les clients. Ensuite, dans Admin → Réglages :
   [fiche de l'étape 11](../certification/etape-11-commandes.md), et
   `commerce.invoiceStrategy` qui en dit le résultat : un manifeste qui porte
   encore `pending-validation` ne vend pas ([ADR 0010](../architecture/decisions/0010-tva-facturation-et-consentement.md)).
-  Une facture numérotée, si la réponse la demande, se construit dans le socle
-  avant la première vente (la certification l'a reportée à la première
-  boutique réelle). La **franchise en base** (art. 293 B du CGI) se déclare
+  Une facture numérotée, si la réponse la demande, est celle du socle
+  ([ADR 0036](../architecture/decisions/0036-facture-numerotee.md)) :
+  `commerce.invoiceStrategy: invoice` au manifeste et `invoicing: { enabled:
+  true }` dans `src/store.config.ts` (`npm run config:validate` refuse l'un
+  sans l'autre), puis l'identité du vendeur dans Admin → Réglages →
+  Facturation. Avant la production, une commande de préproduction donne un
+  spécimen (`TEST-F-…`, « SPÉCIMEN ») que l'expert-comptable relit ; la
+  séquence réelle s'ouvre à la première commande payée en production. La **franchise en base** (art. 293 B du CGI) se déclare
   en deux lignes ([ADR 0024](../architecture/decisions/0024-franchise-en-base-de-tva.md)) :
   `commerce.vatExemption: franchise` au manifeste à la place de
   `defaultVatRate`, `legal: { vatExemption: 'franchise' }` dans

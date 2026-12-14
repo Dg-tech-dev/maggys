@@ -4,6 +4,7 @@ import { productImageSources, type ImageDelivery } from '../products/image';
 import { requirePublicId } from '../catalog/serialize';
 import { stockState } from '../products/stock';
 import { formatMoney } from '../../money';
+import { displayPrice } from '../products/displayPrice';
 import type { ProductCardModel, StorefrontImage } from './models';
 
 /**
@@ -72,6 +73,15 @@ export function productHref(slug: string): string {
   return `/products/${slug}`;
 }
 
+/** The query parameter that opens a product page on one of its variants
+ *  (ticket #278): its `var_` public ID. */
+export const VARIANT_PARAM = 'variant';
+
+/** The page of a product, opened on one of its variants. */
+export function variantHref(slug: string, variantId: string): string {
+  return `${productHref(slug)}?${VARIANT_PARAM}=${encodeURIComponent(variantId)}`;
+}
+
 /**
  * A product row as a card. Throws on a row without a public ID, matching the
  * catalog serializers: that is a deploy-order bug, and failing loudly beats
@@ -87,11 +97,10 @@ export function buildProductCard(
 ): ProductCardModel {
   const variants = parseCardVariants(product.card_variants);
   const hasVariants = variants.length > 0;
-  const prices = variants.map((variant) => variant.price_cents);
   // The product page's rules, so a card and the page it links to agree: with
-  // variants, the lowest price, "from" when they differ, and availability from
-  // the variants themselves (productDetail.ts).
-  const lowest = hasVariants ? Math.min(...prices) : product.price_cents;
+  // variants, the lowest price, "from" when they differ (displayPrice.ts), and
+  // availability from the variants themselves (productDetail.ts).
+  const price = displayPrice(product, variants);
   // Variant photos are never the LCP image: the card's own image is.
   const variantImage = { ...options, priority: false };
 
@@ -102,8 +111,8 @@ export function buildProductCard(
     image: buildStorefrontImage(product.image_key, product.name, options),
     // The store's currency, not the row's: a product row can carry a legacy
     // currency, and the catalog has always displayed one consistent currency.
-    formattedPrice: formatMoney(lowest, options.currency),
-    priceVaries: hasVariants && lowest !== Math.max(...prices),
+    formattedPrice: formatMoney(price.cents, options.currency),
+    priceVaries: price.varies,
     // Availability only — never the count. `stockState` is the authoritative
     // classification; re-deriving `stock > 0` here would fork that rule.
     inStock: hasVariants
