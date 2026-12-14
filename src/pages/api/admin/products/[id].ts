@@ -10,8 +10,10 @@ import {
   setProductFile,
 } from '../../../../features/products/db';
 import { parseProductForm } from '../../../../features/products/form';
+import { countStock, readShownStock } from '../../../../features/products/stockCount';
 import { zonesRequireWeight } from '../../../../features/shipping/calculator';
 import { shippingFor } from '../../../../features/shipping/effective';
+import { getStoreSettings } from '../../../../features/settings/db';
 import { uniqueSlug } from '../../../../features/products/slug';
 import {
   setProductCategories,
@@ -147,12 +149,15 @@ export const POST: APIRoute = async ({ request, params, redirect, locals }) => {
     redirect(`/admin/products/${publicId}/edit?error=${encodeURIComponent(msg)}`, 303);
 
   // The store's display unit, plus whether a blank weight would make this product
-  // unsellable (every enabled zone prices by weight). Both come from settings the
-  // request already loaded.
-  const weightUnit = locals.settings?.weightUnit ?? 'g';
+  // unsellable (every enabled zone prices by weight). The middleware loads settings
+  // for documents only, never for /api/, so this route reads them itself (ticket
+  // #297): without them a weight typed in kg was read as grams, and the zones
+  // saved in Admin → Livraison were ignored. One D1 read per save.
+  const settings = locals.settings ?? (await getStoreSettings(env.DB));
+  const weightUnit = settings.weightUnit;
   const parsed = parseProductForm(form, {
     unit: weightUnit,
-    requireWeight: zonesRequireWeight(shippingFor(locals.settings).config),
+    requireWeight: zonesRequireWeight(shippingFor(settings).config),
   });
   if ('error' in parsed) return fail(parsed.error);
 
@@ -211,7 +216,19 @@ export const POST: APIRoute = async ({ request, params, redirect, locals }) => {
     }
   }
 
-  await updateProduct(env.DB, id, { ...parsed.data, image_key, slug });
+  // The stock is counted, never written back (ticket #292): the form says what
+  // it showed when it opened, and a sale or a cart's hold since then is not
+  // undone by a save that corrected the description. A form that says nothing
+  // comes from a page opened before the rule, and is written as it was.
+  const shownStock = readShownStock(form.get('stock_seen'));
+  await updateProduct(env.DB, id, {
+    ...parsed.data,
+    image_key,
+    slug,
+    stock: shownStock === null ? parsed.data.stock : null,
+  });
+  const stockCount =
+    shownStock === null ? null : await countStock(env.DB, { kind: 'product', id }, shownStock, parsed.data.stock);
   if (attachmentActive() && deliverable instanceof File && deliverable.size > 0) {
     await setProductFile(env.DB, id, await uploadDigitalFile(getFileStorage(), deliverable));
   } else if (attachmentActive() && form.get('remove_deliverable') != null) {
@@ -247,5 +264,17 @@ export const POST: APIRoute = async ({ request, params, redirect, locals }) => {
   }
 
   await purgeCacheTags([CACHE_TAG.catalog, CACHE_TAG.product(publicId)]);
+
+  // Everything else is saved; a stock that moved while the form was open is
+  // not, and the form comes back with its value as it now is.
+  const stockConflicts = [
+    ...(stockCount?.status === 'conflict'
+      ? [t('admin.products.error.stockChanged', { stock: stockCount.current })]
+      : []),
+    ...(variantResult.stockConflicts ?? []).map((conflict) =>
+      t('admin.products.error.variantStockChanged', { variante: conflict.label, stock: conflict.current }),
+    ),
+  ];
+  if (stockConflicts.length > 0) return fail(stockConflicts.join(' '));
   return redirect('/admin/products', 303);
 };

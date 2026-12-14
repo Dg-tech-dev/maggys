@@ -4408,3 +4408,369 @@ thème actif aux deux adresses) et `test/integration/indexing.mjs`.
 Reste : #277 (`<lastmod>` du sitemap, avec une migration), #283 (une image
 de partage pour l'accueil, les catégories et les pages) et la seconde moitié
 de #281 (le réglage des robots d'IA), qui attendent des décisions.
+
+### 13.36 Ce que les robots d'IA font de la boutique
+
+La seconde moitié du ticket #281, que v0.14.0 laissait à trois décisions,
+prises le 2026-11-30 : le réglage va dans `store.config.ts` (choix de Damien,
+pour qu'il change avec AI Crawl Control, au même Deploy) ; `Content-Signal`
+s'écrit ; l'achat par agent reste ouvert par défaut, comme le ticket le
+proposait. Le commerçant de la première boutique à le régler a répondu : citer
+oui, entraîner non, acheter non.
+
+Pour le socle v0.15.0, sans migration :
+
+- `ai: { answerEngines, training, agentCheckout }` dans `SiteConfig`, tout
+  ouvert par défaut ; la valeur par défaut vit dans
+  `src/features/seo/robots.ts`, que Node charge sans le runtime ;
+- robots.txt : un groupe `Disallow: /` par famille refusée, et, dès qu'un
+  usage l'est, `Content-Signal` sous `User-agent: *` avec un commentaire qui
+  réserve les droits (article 4 de la directive 2019/790) ; `/api/checkout`
+  et le point MCP fermés quand l'achat par agent l'est ; sans réglage, le
+  fichier de v0.14.0 ;
+- llms.txt : ni « For agents » ni point MCP quand l'achat par agent est
+  coupé, « Catalog data » à la place ;
+- le checkout JSON reste servi : les contrôles distants achètent par lui ;
+- la section 4 de la procédure de mise en ligne aligne AI Crawl Control.
+
+Tenu par `src/features/seo/robots.test.ts` (les huit combinaisons, et chaque
+chemin que llms.txt annonce permis par robots.txt), `llms.test.ts` et
+`test/integration/indexing.mjs`, qui lit le réglage du build.
+
+Reste #277 et #283, qui attendent des décisions.
+
+### 13.37 Les prix, les dates et les conditions que lisent les moteurs
+
+Suite de l'audit du 2026-11-28 : Damien a demandé le 2026-11-30 de traiter
+les tickets #277 à #282. Aucun des jalons 0 à 10 n'avance. Deux migrations,
+0066 et 0067, livrées dans le socle v0.15.0 avec la seconde moitié de #281
+(§13.36).
+
+- #280 : llms.txt et `/api/products` disent le prix de la fiche, le plus bas
+  des variantes, avec « from » (llms.txt) ou `price_varies` (JSON) quand il
+  varie (`features/products/displayPrice.ts`, une règle pour toutes les
+  surfaces) ;
+- #282 : le texte long d'une catégorie (migration 0066), en Markdown, sous
+  sa grille, sur sa première page ;
+- #277 : `<lastmod>` au sitemap. `updated_at` des produits et des catégories
+  (migration 0067) bouge par déclencheurs SQL pour un UPDATE ou un DELETE
+  qu'un visiteur verrait, le stock seulement entre « en stock » et « épuisé »,
+  et par le code pour un INSERT : un déclencheur d'INSERT daterait chaque
+  ligne qu'une restauration remet, et sa preuve échouerait. Les lignes
+  existantes restent sans date jusqu'à leur prochain changement. Le
+  déclencheur de l'index de recherche (migration 0003) ne suit plus que le nom
+  et la description : il se déclenchait aussi pour la date, au milieu du
+  renommage, et SQLite refusait de renommer un produit ;
+- #278 : `ProductGroup` et une `Offer` par variante, son prix, son stock, sa
+  photo, au lieu de l'`AggregateOffer` du ticket (choix de Damien : les
+  fiches de marchand de Google la refusent) ; toutes les photos de la
+  galerie ; pas de photo plutôt que l'image d'attente ; l'adresse de chaque
+  variante est au §13.44 ;
+- #279 : le graphe `OnlineStore` + `WebSite` sur chaque page, `BreadcrumbList`
+  sur les catégories et les fiches, `brand`, `sku`, `itemCondition` et
+  `seller` sur chaque offre. Réglages → Référencement → Votre boutique dans
+  Google : les pages ailleurs (`sameAs`), le délai de préparation
+  (`handlingTime`) et les retours (`hasMerchantReturnPolicy`, quatorze jours
+  au moins, refusés pour un article dont chaque achat porte un texte
+  obligatoire). Les frais de port (`shippingDetails`) sont, zone par zone, la
+  livraison à domicile la moins chère que la caisse compterait pour l'article
+  seul ; une zone « * », une zone au poids pour un article sans poids, le
+  retrait et le relais n'en annoncent pas.
+
+Tenu par `displayPrice.test.ts`, `llms.test.ts`, `sitemap.test.ts`,
+`merchant.test.ts`, `structuredData.test.ts`,
+`test/storefront/productDetailLoader.test.ts`, `test/integration/lastmod.mjs`
+(les déclencheurs contre un vrai D1, et une restauration qui remet les dates
+telles quelles) et `catalog.test.mjs` (un renommage contre SQLite, l'index de
+recherche intact).
+
+Reste : le délai d'acheminement (`transitTime`), qui dépend de la zone et
+demanderait un champ par zone dans Admin → Livraison, et #283.
+
+### 13.38 La facture numérotée
+
+Demandé par Damien le 2026-12-08 : un système de facturation dans le socle,
+cadré d'abord par des questions. L'étude (« Facturation dans le socle
+minshop : cadrage et questions », 2026-12-08) en a posé dix-huit ; Damien a
+retenu les recommandations le même jour, et demandé que le module reste
+activable ou non pour chaque boutique. Aucun des jalons 0 à 10 n'avance.
+
+L'[ADR 0036](architecture/decisions/0036-facture-numerotee.md) (PR #288,
+fusionnée par Damien le 2026-12-08, qui accepte l'ADR) amende l'ADR 0010 : `commerce.invoiceStrategy: invoice` est construit.
+
+- l'interrupteur : `invoiceStrategy: invoice` au manifeste et
+  `invoicing: { enabled: true }` dans `src/store.config.ts`, que
+  `config:validate` compare (`scripts/store-invoicing.mjs`) ; éteint par
+  défaut, réglé par l'agence, jamais par un bouton du commerçant ;
+- l'identité du vendeur dans Admin → Réglages → Facturation ; le module n'est
+  en service qu'une fois elle complète ;
+- une facture par commande payée, numérotée dans le lot de `recordPaidOrder`
+  (`F-AAAA-NNNNNN`, `TEST-F` et « SPÉCIMEN » hors production), document figé
+  dans `invoices` (migration 0068), que des déclencheurs protègent ;
+- le PDF écrit par le Worker, sans dépendance (`features/invoices/pdf/`),
+  joint à l'e-mail de confirmation, téléchargeable depuis la page de commande,
+  copié une fois dans `FILES/invoices/` par le cron, sous un verrou R2 de dix
+  ans que `shopctl provision` pose en production ; Admin → Factures ;
+- un avoir (`AV-AAAA-NNNNNN`) par remboursement réussi, joint à l'avis de
+  remboursement, et une facture qui annule l'avoir d'une saisie corrigée ; le
+  journal des ventes (CSV par année) ; la facture gardée et signalée à
+  l'effacement RGPD ; une restauration qui refuse une base facturée et nomme
+  les planchers à poser (`invoice_floors`).
+
+Le lot suivant, le 2026-12-09 (sans migration) :
+
+- l'adresse de facturation de `/checkout` pour le virement, Lightning et
+  OpenNode : la case « Adresse de facturation différente » sous l'adresse de
+  livraison, et l'étape de l'adresse d'un panier sans livraison, qui passe
+  alors par `/checkout` et y passe la commande ; l'adresse part avec la
+  réservation (`bill_address`) jusqu'à la commande et sa facture
+  (`features/invoices/billing.ts`, `test/integration/checkout-billing.mjs`) ;
+- après une restauration, la boutique relit `FILES/invoices/` avant de
+  numéroter et pose elle-même ses planchers (`features/invoices/floors.ts`,
+  demande `invoice_floors_pending` posée par `shopctl restore`) ; les factures
+  reviennent sans date d'archivage, et le cron les réécrit dans le bucket de
+  la boutique restaurée, ce qui emporte l'archive vers un autre compte.
+
+Les deux lots sont livrés dans le socle v0.15.0, éteints par défaut. Avant
+d'allumer le module dans une production : un spécimen (préproduction) relu
+par son expert-comptable. Reste, avant l'été 2027 : les acheteurs
+professionnels (facture électronique obligatoire au 1er septembre 2027) et
+l'export des agrégats de l'e-reporting ; la mention de franchise du Code des
+impositions sur les biens et services (1er janvier 2027), en ticket à part ;
+un `bill_to` pour l'API JSON de `/api/checkout`.
+
+### 13.39 Le stock qu'une vente a pris (ticket #292)
+
+Relevé le 2026-12-09, pendant le cadrage de l'administration au téléphone
+(#290, ADR 0037) : une fiche produit enregistrée pendant qu'une vente ou un
+panier prenait une unité réécrivait le stock qu'elle avait affiché, et rendait
+l'unité.
+
+- la fiche envoie le stock qu'elle a affiché (`stock_seen`, `v_stock_seen[]`
+  pour chaque variante) ; un stock inchangé n'est pas écrit ; un stock changé
+  l'est par `UPDATE … SET stock = ? WHERE id = ? AND stock = ?` ;
+- en conflit, le reste de la fiche est enregistré, pas le stock : la fiche
+  revient avec un message qui donne le stock du moment, pour le produit et
+  pour chaque variante ; une variante nouvelle est créée avec son stock ;
+- une seule fonction, `countStock()` (`features/products/stockCount.ts`), que
+  le geste « compter » de #290 reprendra ; `test/integration/stock-count.mjs`
+  la tient sur le Worker construit, vente et panier réels ;
+- l'outil `update_product` du serveur MCP écrit encore le stock qu'on lui donne
+  (ADR 0007, hors du ticket).
+
+Livré dans le socle v0.15.0.
+
+### 13.40 Le lieu où une photo a été prise (ticket #291)
+
+Relevé le 2026-12-09, pendant le cadrage de #290 : une photo de téléphone porte
+souvent sa position GPS, et `/images/*` sert le fichier rangé à qui le demande.
+Préalable à #290, où les photos de téléphone deviennent la règle.
+
+- **à l'import** (lot 1) : `stripImageMetadata()` (`features/media/metadata.ts`),
+  appelée par `uploadMedia()` et donc par les quatre routes qui reçoivent une
+  photo, et par « Optimiser » sur ce qu'il range. JPEG : Exif remplacé par un
+  Exif qui ne porte que l'orientation, XMP, IPTC, commentaires et ce qui suit
+  la fin de l'image retirés, profil ICC gardé ; PNG et WebP : blocs Exif, XMP
+  et texte retirés ; GIF tel quel. Un fichier qu'elle ne lit pas jusqu'au bout
+  est refusé, avec le message de `validateUpload()` ;
+- `shopctl catalog` en porte la seconde copie (invariant 14), tenue par le même
+  corpus dans `test/scripts/catalog.test.mjs` ; sa clé reste l'empreinte du
+  fichier reçu, si bien qu'une relance n'envoie rien ;
+- **les photos déjà rangées** (lot 2) : Médias, sous « Lieu de prise de vue »,
+  les lit d'abord et les compte (« Vérifier les photos », sans rien changer),
+  puis les range à nouveau sans leurs informations (« Retirer ces
+  informations »), par le chemin d'« Optimiser » : nouvelle clé, références
+  déplacées dans un lot gardé sur la ligne, ancien objet effacé en dernier,
+  première clé dans `source_key` (`features/media/metadataPass.ts`, migration
+  0069 : `media.metadata`). Une photo illisible est marquée « Illisible » et
+  laissée telle quelle ;
+- tranché dans la PR, à confirmer par Damien : le lot 2 passe par Médias
+  plutôt que par `shopctl`, comme « Optimiser » ; une clé hors de `media/`
+  (une photo d'avant la médiathèque, migration 0026) n'est ni comptée ni
+  nettoyée, pour la même raison qu'« Optimiser » ;
+- le cache de bordure : l'ancienne adresse est effacée du cache du centre de
+  données qui fait le passage, pas des autres, qu'un Worker n'atteint pas ;
+  elle peut y répondre jusqu'à éviction, servie `immutable`, mais plus aucune
+  page ne la nomme.
+
+Livré dans le socle v0.15.0, dont les notes le mentionnent (« ## Guide
+administrateur » : le chapitre Médias).
+
+### 13.41 La gestion au téléphone (ticket #290)
+
+Demandée par Damien le 2026-12-09 : ajouter et modifier des produits depuis un
+téléphone, surtout leurs photos et leur stock. L'[ADR
+0037](architecture/decisions/0037-gestion-au-telephone.md) tranche pour une
+section de l'administration, installable sur l'écran d'accueil, plutôt qu'une
+application des stores ; ses deux préalables (#291 et #292) sont fusionnés
+(PR #293). La PR #295, fusionnée par Damien le 2026-12-10, livre la section et
+accepte l'ADR. Aucun des jalons 0 à 10 n'avance, et aucune migration.
+
+- **la section** : Admin → Mobile (`src/pages/admin/mobile/`, routes sous
+  `src/pages/api/admin/mobile/`, logique dans `src/features/mobile/`), derrière
+  la même porte et la même session ; une entrée du menu et un chapitre du
+  guide (`chapters/mobile.md`, dans `CORE_CHAPTERS`) ;
+- **les photos** : deux boutons (appareil photo, galerie), chaque photo
+  redessinée sur le téléphone en JPEG de 2048 px au plus (qualité 0,85),
+  orientation appliquée et métadonnées laissées derrière, puis envoyée seule
+  à `POST /api/admin/media` ; la liste des photos prises est gardée dans le
+  stockage local jusqu'à leur rattachement, une photo en échec reste à
+  l'écran avec « Réessayer », une photo illisible (HEIC sur Chrome Android)
+  est refusée avant l'envoi ;
+- **nouveau produit** : nom, prix, stock, ou un groupe de variantes avec,
+  pour chacune, libellé, stock, prix et photo ; créé hors vente, à compléter
+  sur l'ordinateur ; l'accueil de la section liste les produits hors vente
+  les plus récents ;
+- **produit existant** : recherche par nom, photos ajoutées à la galerie ou à
+  une variante, photo principale, mise en vente (refusée sans poids quand les
+  zones tarifent au poids) ;
+- **le stock** : ajuster (−1, +1, « Reçus ou retirés ») par
+  `UPDATE … SET stock = MAX(0, stock + ?)` (`features/products/stockAdjust.ts`),
+  compter (« J'en ai ») par le `countStock()` du ticket #292 ; cache de la
+  fiche purgé quand le niveau visible change ;
+- **l'écran d'accueil** : `/admin.webmanifest` (anonyme, le nom de la
+  boutique seul), icônes PNG du socle publiées sous `/_astro/` ; la connexion
+  depuis la page installée mène à `/admin/mobile` ;
+- **tests** : unitaires (`src/features/mobile/*.test.ts`,
+  `stockAdjust.test.ts`), `test/integration/mobile.mjs` (Worker construit,
+  réservation réelle pendant un ajustement), `security.mjs` (le manifeste et
+  ses icônes), `test/browser/admin-mobile.spec.mjs` (projet téléphone : une
+  photo de téléphone tournée avec position GPS en entrée, un JPEG droit sans
+  elle en sortie, un panorama ramené à 2048 px, un envoi coupé puis repris,
+  un HEIC refusé).
+
+Reste la recette sur appareil, que la porte des navigateurs (Chromium) ne
+remplace pas : un iPhone (Safari et page installée) et un Android (Chrome et
+page installée), avec la liste de l'ADR. Livré dans le socle v0.15.0, dont les
+notes le mentionnent (« ## Guide administrateur » : le nouveau chapitre
+Mobile) et demandent de ne pas l'annoncer à un commerçant avant cette recette.
+
+### 13.42 Le poids lu dans l'unité de la boutique (ticket #297)
+
+Relevé le 2026-12-10, pendant #290 : les deux routes de la fiche produit du
+bureau (`/api/admin/products`, `/api/admin/products/:id`) lisaient les réglages
+dans `locals.settings`, que le middleware ne charge que pour les documents,
+jamais sous `/api/`. Elles lisaient donc le poids en grammes et ne voyaient que
+les zones du build. Dans une boutique réglée en kg, une fiche de 1 200 g,
+affichée « 1.2 », était refusée à l'enregistrement ; « 1 » était enregistré
+comme 1 g. Une boutique en grammes, le cas par défaut, ne voyait rien.
+
+- les deux routes lisent les réglages elles-mêmes quand le middleware ne les a
+  pas chargés (`locals.settings ?? getStoreSettings()`), comme la route des
+  virements et celle de la mise en vente au téléphone : une lecture D1 par
+  enregistrement de fiche, aucune pour la vitrine ;
+- le poids du produit et celui de chaque variante sont lus dans l'unité des
+  Réglages, et « poids obligatoire » suit les zones d'Admin → Livraison ;
+- `test/integration/product-weight.mjs` le tient sur le Worker construit : une
+  boutique en kg, une fiche enregistrée telle qu'ouverte, une saisie « 1 », une
+  variante, une création, une zone au poids qui n'existe que dans les réglages.
+  Sans le correctif, sept de ses neuf contrôles échouent.
+
+Aucune migration, aucun écran changé. Une fiche enregistrée avant le correctif
+dans une boutique hors grammes a pu garder un poids faux (« 1 » kg devenu 1 g) :
+à revoir dans Produits, où le poids s'affiche dans l'unité de la boutique.
+Livré dans le socle v0.15.0.
+
+### 13.43 La photo de la variante commandée (ticket #299)
+
+Demandé le 2026-12-10 par Damien. Une variante peut nommer une des photos de
+son produit (migration 0018), que la fiche montre quand l'acheteur la choisit.
+Les deux e-mails de la commande, le récapitulatif de l'acheteur et l'alerte du
+commerçant, montraient pourtant la photo principale du produit, et la section
+« Articles » de la commande, dans l'admin, n'en montrait aucune.
+
+- `listOrderItemsWithImages()` donne à chaque ligne la photo de sa variante
+  quand elle en a une, sinon celle du produit. La variante et sa photo doivent
+  appartenir au produit de la ligne, comme la carte de la vitrine les lit
+  (`cardVariants.ts`) ; une variante ou une photo retirée depuis revient à la
+  photo principale. Deux jointures sur clé primaire : une ligne lue de plus par
+  table et par article, aucune sur l'historique ;
+- les deux e-mails n'ont pas changé : ils dessinaient déjà la photo que la
+  requête leur donne ;
+- « Articles » montre la vignette de chaque ligne (`ProductImage`, 40 px), comme
+  les listes de produits ; une ligne dont le produit a été supprimé montre
+  l'image par défaut, comme dans les e-mails ;
+- `test/integration/order-line-image.mjs` le tient sur le Worker construit :
+  sept lignes (variante avec et sans photo, sans variante, photo ou variante
+  d'un autre produit, variante supprimée, produit supprimé), les deux e-mails
+  passés par la file d'envoi, la page de la commande. Sans le correctif, quatre
+  de ses cinq contrôles échouent ;
+- le guide (Produits, Commandes) dit où se choisit la photo d'une variante et où
+  elle reparaît.
+
+Aucune migration. C'est la photo actuelle de la variante, pas celle du jour de
+la vente, comme pour la photo du produit jusqu'ici : changer la photo d'une
+variante change celle des commandes passées dans l'admin. Livré dans le socle
+v0.15.0.
+
+### 13.44 L'adresse de chaque variante (ticket #278)
+
+Relevé le 2026-12-10, en vérifiant les tickets #277 à #280 contre `main`
+(demande de Damien) : le `ProductGroup` du §13.37 donnait à l'offre de chaque
+variante l'adresse de la fiche, et la fiche cochait toujours la première
+variante en stock. Or Google exige d'un groupe dont les variantes partagent une
+page que chacune puisse y être présélectionnée par une adresse à elle, avec ses
+paramètres, et qu'elle y montre sa photo, son prix et sa disponibilité. Sans
+cela, l'offre « Papillons à 35 € » renvoie à une page qui affiche « Fleurs à
+30 € ».
+
+- `/products/<slug>?variant=var_…` coche la variante nommée quand elle se
+  vend ; une variante épuisée n'est jamais cochée (le formulaire enverrait ce
+  que personne ne peut acheter), ni celle d'un autre produit : la fiche est
+  alors celle de son adresse nue ;
+- la case cochée par l'adresse porte `data-from-address` : le script de la
+  fiche ouvre la galerie sur sa photo, quand celle de la première variante en
+  stock reste sur la première photo du commerçant (ticket #185) ; le prix
+  affiché suit la case cochée, comme avant ;
+- l'offre de chaque variante donne cette adresse (`variantHref()`), le groupe
+  garde celle de la fiche, et l'adresse canonique de la page reste sans
+  paramètre : une seule page pour le groupe, comme Google le demande ;
+- test des résultats enrichis de Google, le 2026-12-10 : un groupe à deux
+  variantes avec tous les réglages de Référencement donne cinq éléments
+  valides, et deux avertissements facultatifs, `transitTime` (§13.37) et la
+  `description` de chaque variante, laissée de côté pour ne pas répéter la
+  description du produit sur chaque variante.
+
+Tenu par `test/storefront/productDetailLoader.test.ts` (variante nommée,
+épuisée, inconnue, d'un autre produit ; l'adresse de chaque offre),
+`test/storefront/productDetail.test.ts` (la marque de la case) et
+`test/browser/product-gallery.spec.mjs` (la fiche ouverte sur Medium, sa photo,
+son prix, sa canonique). Aucune migration. Les thèmes n'ont rien à changer : le
+formulaire d'achat est celui du socle. Livré dans le socle v0.15.0.
+
+### 13.45 La note interne d'un code promo (ticket #301)
+
+Demandé le 2026-12-10 par Damien : pouvoir écrire une note interne en créant
+un code promo, affichée sur l'écran de modification du code et, dans la liste
+d'Admin → Codes promo, dans une infobulle au survol d'une icône « i ». Un code
+dit ce qu'il retire, pas pourquoi il existe : le partenaire à qui il a été
+remis, l'opération qui l'annonce. Aucun des jalons 0 à 10 n'avance.
+
+- migration 0070 : `discount_codes.note`, du texte, NULL pour aucune note ;
+  les codes existants n'en ont pas ;
+- le formulaire du code (création, carte cadeau, modification) a un champ
+  « Note interne », juste sous le code : la note s'y lit et s'y change, et un
+  champ vidé l'efface. Elle est gardée comme tapée, retours à la ligne
+  compris (NFC, espaces de fin de ligne et lignes vides en série retirés) ;
+  au-delà de 500 caractères, elle est refusée, jamais coupée ;
+- dans la liste, un code qui a une note porte un bouton « i » à côté de son
+  nom (`aria-label` « Note interne », `aria-describedby` vers la note) : la
+  note s'ouvre au survol ou au focus, en CSS ; un clic donne le focus, ce que
+  Safari ne fait pas pour un bouton, de sorte qu'une touche l'ouvre au
+  téléphone, et Échap la referme. La bulle est positionnée hors de la boîte
+  qui fait défiler le tableau (`sm:overflow-x-auto`), qui la couperait sur
+  la dernière ligne ; un petit script la place sous son « i », même quand le
+  tableau a défilé de côté ;
+- la note ne quitte pas l'administration : aucune page de la boutique, aucune
+  étape de la commande, aucun e-mail ne l'écrit. Le guide (Codes promo) dit
+  où l'écrire et où la lire.
+
+Tenu par `src/features/discounts/form.test.ts` (normalisation, note vide,
+limite comptée en caractères) et `test/integration/discount-codes.mjs` : la
+note enregistrée, échappée dans le formulaire et dans la bulle de la liste,
+reliée à son « i », absente des codes sans note, une note trop longue
+refusée sans toucher la précédente, et rien dans le panier ni sur la page de
+la commande payée avec le code ; `test/browser/admin-discount-note.spec.mjs` :
+la bulle sous son « i », au survol, au focus et au toucher, dans la page sur
+un téléphone, sous son « i » quand le tableau a défilé de côté, et Échap.
+Livré dans le socle v0.15.0.

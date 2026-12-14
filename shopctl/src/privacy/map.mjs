@@ -72,6 +72,10 @@ export const COLUMN_POLICY = {
   orders: {
     email: { action: 'subject', why: "L'identité du client dans une boutique en commande invitée." },
     ship_address: { action: 'address', why: 'Nom, rue, ville et code postal du destinataire.' },
+    bill_address: {
+      action: 'address',
+      why: "L'adresse de facturation, quand l'acheteur en a donné une autre (ADR 0036). Sa facture en garde une copie, que l'effacement ne touche pas.",
+    },
     tracking_number: { action: 'erase', why: "Désigne chez le transporteur un colis et l'adresse qui l'a reçu." },
     label_url: { action: 'erase', why: "L'étiquette porte l'adresse de livraison en toutes lettres." },
     tracking_url: { action: 'erase', why: 'Ouvre le suivi du colis chez le transporteur, comme le numéro.' },
@@ -103,6 +107,10 @@ export const COLUMN_POLICY = {
       action: 'address',
       why: "L'adresse saisie à /checkout pour un paiement par carte, effacée au règlement, ou trois jours après un abandon.",
     },
+    bill_address: {
+      action: 'address',
+      why: "L'adresse de facturation saisie à /checkout, effacée au règlement, ou trois jours après un abandon.",
+    },
   },
   pending_payments: {
     email: { action: 'subject', why: "L'adresse saisie à un paiement qui n'a jamais abouti." },
@@ -119,6 +127,15 @@ export const COLUMN_POLICY = {
   },
   order_notifications: {
     last_error: { action: 'erase', why: "Le refus d'un fournisseur d'e-mail cite le destinataire." },
+  },
+  invoices: {
+    document: {
+      action: 'review',
+      why:
+        "La facture ou l'avoir émis garde le nom, l'adresse et l'e-mail de l'acheteur : une pièce comptable " +
+        "conservée dix ans (art. L. 123-22 du Code de commerce), qu'un effacement ne réécrit pas et que la base " +
+        'refuse de modifier (ADR 0036).',
+    },
   },
   refund_sync_events: {
     last_error: { action: 'erase', why: "Une erreur de rapprochement peut citer le payeur." },
@@ -158,6 +175,10 @@ export const NOT_PERSONAL = {
     "Empreinte HMAC du réseau de qui essaie le mot de passe de l'administration, jamais l'adresse ; " +
     "effacée quinze minutes après, elle ne se rattache à aucun acheteur.",
   'categories.name': 'Catalogue.',
+  'categories.page_text': 'Contenu éditorial du marchand : le texte long de la page de catégorie.',
+  'discount_codes.note':
+    "La note interne du marchand sur un code promo (ticket #301) : pourquoi le code existe, lue par " +
+    "l'administration seule. Le code n'est rattaché à aucun acheteur ; une commande garde sa propre copie du code, jamais la note.",
   'media.original_name': "Le nom du fichier que le marchand a téléversé, pas celui d'un client.",
   'menu_items.label': 'Navigation de la boutique.',
   'order_items.name': "Le libellé du produit, figé à la commande. Il décrit un article, pas un acheteur.",

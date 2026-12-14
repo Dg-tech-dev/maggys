@@ -45,6 +45,15 @@ export const storeOverrides: DeepPartial<SiteConfig> = {
   //
   // legal: { vatExemption: 'franchise' },
   //
+  // The numbered invoice (ADR 0036): every paid order gets its invoice, every
+  // refund its credit note, numbered by the shop (F-2027-000001). Off by
+  // default. Switched on with the merchant's accountant, and declared in the
+  // manifest too (`commerce.invoiceStrategy: invoice`): `npm run
+  // config:validate` refuses the one without the other. The seller's identity
+  // then goes in Admin → Réglages → Facturation.
+  //
+  // invoicing: { enabled: true },
+  //
   // The map of a place in a page (```carte, ADR 0029) draws OpenStreetMap's
   // tiles, relayed by the shop. Another keyless `{z}/{x}/{y}` server takes its
   // own attribution, printed on every map:
@@ -60,6 +69,18 @@ export const storeOverrides: DeepPartial<SiteConfig> = {
   // for a shop that someone else supports, never in Admin; '' hides the link.
   //
   // admin: { supportEmail: 'support@agence.example' },
+  //
+  // What AI robots may do with the shop (ticket #281), all three open by
+  // default: `answerEngines` (read it to answer a question and cite it),
+  // `training` (collect its text and photos to train a model), `agentCheckout`
+  // (buy through the JSON checkout or the MCP endpoint). Refusing answer
+  // engines or training writes that family's group and a Content-Signal line
+  // in robots.txt; refusing `agentCheckout` takes the checkout and the MCP
+  // endpoint out of robots.txt and llms.txt. Cloudflare's AI Crawl Control
+  // says the same at the door: align it at the Deploy that brings the change
+  // (docs/operations/mise-en-ligne.md, section 4).
+  //
+  // ai: { training: false, agentCheckout: false },
   //
   // Shipping (zones, rates, weight bands, free-over thresholds) is managed in
   // Admin → Livraison. The block that used to live here is only the default for a

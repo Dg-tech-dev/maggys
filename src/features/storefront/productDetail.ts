@@ -7,12 +7,18 @@ import { enabledMethods } from '../payments';
 import { markdownExcerpt, renderMarkdown } from '../pages/markdown.ts';
 import { productImageSources, productImageUrl, type ImageDelivery } from '../products/image';
 import { stockState } from '../products/stock';
+import { displayPrice } from '../products/displayPrice';
 import { catalogPath } from '../settings/home';
-import { formatMoney, toMajorUnits, currencyDecimals } from '../../money';
+import { formatMoney } from '../../money';
 import { requirePublicId } from '../catalog/serialize';
-import { buildProductCard, productHref } from './productCard';
+import { parsePublicId } from '../ids/publicId';
+import { buildProductCard, productHref, VARIANT_PARAM, variantHref } from './productCard';
 import { customFieldName } from '../products/customization';
 import { readTags } from '../products/tags';
+import { resolveUnitWeight } from '../shipping/weight';
+import type { ShippingConfig } from '../shipping/calculator';
+import { breadcrumbList, jsonLdText, productStructuredData, productTrail } from '../seo/structuredData';
+import { t } from '../i18n';
 import type {
   ProductDetailModel,
   ProductPurchaseModel,
@@ -64,6 +70,11 @@ export interface ProductDetailOptions {
   /** Absolute origin for SEO URLs. */
   origin: string;
   pathname: string;
+  /** The shop's name, as the shell prints it: the products' brand. */
+  storeName: string;
+  /** The shipping in force (`shippingFor()`), for the rates the structured
+   *  data announces (ticket #279); null says none. */
+  shipping?: ShippingConfig | null;
   /** The theme's texts, already resolved from what middleware read for the
    *  shell (`requestThemeTexts()`, ticket #225): the page reads none of its
    *  own. `{}` when the theme declares none. */
@@ -104,7 +115,7 @@ export async function loadProductDetail(
   // beside the stored neighbours, which only a semantic-search shop has. The
   // category top-up is read whether or not they fill the row — twice the
   // target covers any shortfall, and inside the batch it costs no call.
-  const [{ categories, variants, extras, customFields, images: gallery, related: byCategory }, storedRelated] =
+  const [{ categories, variants, extras, customFields, images: gallery, related: byCategory, tree }, storedRelated] =
     await Promise.all([
       readProductPageRows(db, product.id, RELATED_TARGET * 2),
       getRelatedStored(product, RELATED_TARGET),
@@ -129,9 +140,11 @@ export async function loadProductDetail(
   // them; otherwise from the product's own stock.
   const soldOut = hasVariants ? variants.every((v) => v.stock <= 0) : state === 'out';
 
-  const variantPrices = variants.map((v) => v.price_cents);
-  const displayPriceCents = hasVariants ? Math.min(...variantPrices) : product.price_cents;
-  const priceVaries = hasVariants && Math.min(...variantPrices) !== Math.max(...variantPrices);
+  // The rule every surface shares (ticket #280): llms.txt and the JSON
+  // catalogue say the same price as this page.
+  const price = displayPrice(product, variants);
+  const displayPriceCents = price.cents;
+  const priceVaries = price.varies;
 
   // A variant's linked image reaches the markup as the gallery anchor — a pimg_
   // public ID, never the row FK and never the storage key. The old image_key
@@ -143,6 +156,14 @@ export async function loadProductDetail(
     return image ? requirePublicId(image.public_id, image.id, 'product image') : '';
   };
   const firstInStockIndex = variants.findIndex((v) => v.stock > 0);
+  // The variant the page's address names (`?variant=var_…`, ticket #278): the
+  // address each variant's offer gives search engines, which Google requires
+  // of a group whose variants share one page. Checked when it can be bought,
+  // so its price and photo are the page's; a sold-out one never is (the form
+  // would send an option nobody can buy), nor one of another product.
+  const named = parsePublicId(options.searchParams.get(VARIANT_PARAM), 'variant');
+  const namedIndex = named ? variants.findIndex((v) => v.public_id === named && v.stock > 0) : -1;
+  const selectedIndex = namedIndex >= 0 ? namedIndex : firstInStockIndex;
 
   const images: StorefrontGalleryImage[] = gallery.map((image, index) => {
     const hero = productImageSources(image.image_key, {
@@ -173,28 +194,55 @@ export async function loadProductDetail(
   const buyNowEnabled = options.settings?.buyNowEnabled ?? true;
 
   const imagePath = productImageUrl(product.image_key, options.imageBaseUrl);
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    // Structured data wants prose, not Markdown syntax characters.
-    ...(product.description ? { description: markdownExcerpt(product.description, 5000) } : {}),
-    image: new URL(imagePath, options.origin).href,
-    offers: {
-      '@type': 'Offer',
-      // The SAME currency the page displays. These previously disagreed: the
-      // header formatted in the store currency while JSON-LD and the live-price
-      // script announced the product row's, so a legacy row advertised one
-      // currency and rendered another, and picking a variant switched between
-      // them mid-page.
-      price: toMajorUnits(displayPriceCents, options.currency).toFixed(
-        currencyDecimals(options.currency),
-      ),
-      priceCurrency: options.currency.toUpperCase(),
-      availability: soldOut ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-      url: new URL(options.pathname, options.origin).href,
-    },
+  const pageUrl = new URL(options.pathname, options.origin).href;
+  const absolute = (key: string) => new URL(productImageUrl(key, options.imageBaseUrl), options.origin).href;
+  // Every photo of the gallery, the merchant's first first, at the address the
+  // social card uses (ticket #278). None rather than the placeholder.
+  const photoKeys = [...new Set([product.image_key, ...gallery.map((image) => image.image_key)].filter((key): key is string => key !== null))];
+  const variantPhoto = (imageId: number | null): string | null => {
+    const image = imageId == null ? undefined : gallery.find((g) => g.id === imageId);
+    return image ? absolute(image.image_key) : null;
   };
+  const jsonLd = productStructuredData({
+    origin: options.origin,
+    url: pageUrl,
+    currency: options.currency,
+    storeName: options.storeName,
+    name: product.name,
+    description: product.description ? markdownExcerpt(product.description, 5000) : null,
+    images: photoKeys.map(absolute),
+    sku: product.sku || requirePublicId(product.public_id, product.id, 'product'),
+    requiresShipping: product.requires_shipping === 1,
+    // Every purchase carries the buyer's text only when a required field is
+    // asked whatever the options: one that goes with an extra can be avoided.
+    personalised: askedFields.some((field) => field.required === 1 && field.extra_id == null),
+    offer: { priceCents: displayPriceCents, available: !soldOut, weightGrams: product.weight_grams },
+    variants: variants.map((variant) => ({
+      name: `${product.name} — ${variant.label}`,
+      sku: variant.sku || requirePublicId(variant.public_id, variant.id, 'variant'),
+      image: variantPhoto(variant.image_id),
+      url: new URL(
+        variantHref(product.slug, requirePublicId(variant.public_id, variant.id, 'variant')),
+        options.origin,
+      ).href,
+      offer: {
+        priceCents: variant.price_cents,
+        available: variant.stock > 0,
+        weightGrams: resolveUnitWeight(product.weight_grams, variant.weight_grams),
+      },
+    })),
+    shipping: options.shipping ?? null,
+    handlingDays: options.settings?.handlingDays ?? null,
+    returnPolicy: options.settings?.returnPolicy ?? null,
+  });
+  // The breadcrumb a theme draws (Boutique › catégorie › produit), from the
+  // deepest of the product's categories.
+  const backHref = catalogPath(options.settings?.homePage);
+  const breadcrumb = breadcrumbList(options.origin, [
+    { name: t('shell.nav.store'), path: backHref },
+    ...productTrail(categories, tree).map((category) => ({ name: category.name, path: `/categories/${category.slug}` })),
+    { name: product.name, path: options.pathname },
+  ]);
 
   return {
     status: 'ok',
@@ -210,8 +258,8 @@ export async function loadProductDetail(
       description:
         product.seo_description ?? (product.description ? markdownExcerpt(product.description, 160) : null),
       imagePath,
-      // Escape "<" so a product name can't break out of the <script> tag.
-      jsonLd: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+      jsonLd: jsonLdText(jsonLd),
+      breadcrumbJsonLd: jsonLdText(breadcrumb),
     },
     model: {
       id: requirePublicId(product.public_id, product.id, 'product'),
@@ -245,7 +293,7 @@ export async function loadProductDetail(
           sizes: RELATED_CARD_SIZES,
         }),
       ),
-      backHref: catalogPath(options.settings?.homePage),
+      backHref,
       error: options.searchParams.get('error'),
       texts: options.texts ?? {},
     },
@@ -266,7 +314,8 @@ export async function loadProductDetail(
         formattedPrice: formatMoney(variant.price_cents, options.currency),
         priceCents: variant.price_cents,
         soldOut: variant.stock <= 0,
-        defaultSelected: index === firstInStockIndex,
+        defaultSelected: index === selectedIndex,
+        fromAddress: index === namedIndex,
         imageAnchor: galleryAnchor(variant.image_id),
       })),
       extras: extras.map((extra) => ({
